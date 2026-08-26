@@ -1,29 +1,22 @@
 bin_PROGRAMS = \
-	xfwm4-settings  \
-	xfwm4-tweaks-settings  \
-	xfwm4-workspace-settings
+	moth-wm-settings  \
+	moth-wm-tweaks-settings  \
+	moth-wm-workspace-settings
 
-xfwm4_workspace_settings_SOURCES = \
+moth_wm_workspace_settings_SOURCES = \
 	workspace-settings.c \
-	xfwm4-workspace-dialog_ui.h \
+	moth-wm-workspace-dialog_ui.h \
 	workspace-resource.c \
 	workspace-resource.h
 
-xfwm4_workspace_settings_CFLAGS = \
-	$(GTK_CFLAGS) \
-	$(GLIB_CFLAGS) \
-	$(DBUS_GLIB_CFLAGS) \
+moth_wm_workspace_settings_CFLAGS = \
+	$(MOTH_WM_SETTINGS_COMMON_CFLAGS) \
 	$(LIBXFCE4UTIL_CFLAGS) \
-	$(LIBXFCE4UI_CFLAGS) \
-	$(LIBXFCONF_CFLAGS) \
 	$(LIBWNCK_CFLAGS) \
-	-DDATADIR=\"$(datadir)\" \
-	-DSRCDIR=\"$(top_srcdir)\" \
-	-DLOCALEDIR=\"$(localedir)\" \
 	-DWNCK_I_KNOW_THIS_IS_UNSTABLE
 
-xfwm4_workspace_settings_LDADD = \
-	$(top_builddir)/common/libxfwm-common.la \
+moth_wm_workspace_settings_LDADD = \
+	$(top_builddir)/common/libmoth_wm-common.la \
 	$(GTK_LIBS) \
 	$(GLIB_LIBS) \
 	$(DBUS_GLIB_LIBS) \
@@ -32,27 +25,20 @@ xfwm4_workspace_settings_LDADD = \
 	$(LIBXFCONF_LIBS) \
 	$(LIBWNCK_LIBS)
 
-xfwm4_settings_SOURCES = \
-	xfwm4-settings.c \
-	xfwm4-settings.h \
-	xfwm4-dialog_ui.h \
+moth_wm_settings_SOURCES = \
+	moth-wm-settings.c \
+	moth-wm-settings.h \
+	moth-wm-dialog_ui.h \
 	range-debouncer.c \
 	range-debouncer.h
 
-xfwm4_settings_CFLAGS = \
-	$(GTK_CFLAGS) \
-	$(GLIB_CFLAGS) \
-	$(DBUS_GLIB_CFLAGS) \
-	$(LIBXFCE4UI_CFLAGS) \
+moth_wm_settings_CFLAGS = \
+	$(MOTH_WM_SETTINGS_COMMON_CFLAGS) \
 	$(LIBXFCE4UTIL_CFLAGS) \
-	$(LIBXFCE4KBD_PRIVATE_CFLAGS) \
-	$(LIBXFCONF_CFLAGS) \
-	-DDATADIR=\"$(datadir)\" \
-	-DSRCDIR=\"$(top_srcdir)\" \
-	-DLOCALEDIR=\"$(localedir)\"
+	$(LIBXFCE4KBD_PRIVATE_CFLAGS)
 
-xfwm4_settings_LDADD = \
-	$(top_builddir)/common/libxfwm-common.la \
+moth_wm_settings_LDADD = \
+	$(top_builddir)/common/libmoth_wm-common.la \
 	$(GTK_LIBS) \
 	$(GLIB_LIBS) \
 	$(DBUS_GLIB_LIBS) \
@@ -61,26 +47,19 @@ xfwm4_settings_LDADD = \
 	$(LIBXFCE4KBD_PRIVATE_LIBS) \
 	$(LIBXFCONF_LIBS)
 
-xfwm4_tweaks_settings_SOURCES = \
+moth_wm_tweaks_settings_SOURCES = \
 	tweaks-settings.c \
-	xfwm4-tweaks-dialog_ui.h \
+	moth-wm-tweaks-dialog_ui.h \
 	range-debouncer.c \
 	range-debouncer.h
 
-xfwm4_tweaks_settings_CFLAGS = \
+moth_wm_tweaks_settings_CFLAGS = \
+	$(MOTH_WM_SETTINGS_COMMON_CFLAGS) \
 	$(LIBX11_CFLAGS) \
-	$(GTK_CFLAGS) \
-	$(GLIB_CFLAGS) \
-	$(DBUS_GLIB_CFLAGS) \
-	$(LIBXFCE4UI_CFLAGS) \
-	$(LIBXFCE4UTIL_CFLAGS) \
-	$(LIBXFCONF_CFLAGS) \
-	-DDATADIR=\"$(datadir)\" \
-	-DSRCDIR=\"$(top_srcdir)\" \
-	-DLOCALEDIR=\"$(localedir)\"
+	$(LIBXFCE4UTIL_CFLAGS)
 
-xfwm4_tweaks_settings_LDADD = \
-	$(top_builddir)/common/libxfwm-common.la \
+moth_wm_tweaks_settings_LDADD = \
+	$(top_builddir)/common/libmoth_wm-common.la \
 	$(GTK_LIBS) \
 	$(GLIB_LIBS) \
 	$(DBUS_GLIB_LIBS) \
@@ -90,25 +69,35 @@ xfwm4_tweaks_settings_LDADD = \
 	$(LIBX11_LIBS)
 
 AM_CPPFLAGS = \
-	-I${top_srcdir} \
+	-I$(top_srcdir) \
 	$(PLATFORM_CPPFLAGS)
+
+# Shared includes and the only runtime path needed by the settings tools.
+MOTH_WM_SETTINGS_COMMON_CFLAGS = \
+	$(GTK_CFLAGS) \
+	$(GLIB_CFLAGS) \
+	$(DBUS_GLIB_CFLAGS) \
+	$(LIBXFCE4UI_CFLAGS) \
+	$(LIBXFCONF_CFLAGS) \
+	-DMOTH_WM_THEME_DIR=\"$(datadir)/moth-wm/themes\" \
+	-DLOCALEDIR=\"$(localedir)\"
 
 if MAINTAINER_MODE
 
 BUILT_SOURCES = \
-	xfwm4-dialog_ui.h \
-	xfwm4-tweaks-dialog_ui.h \
-	xfwm4-workspace-dialog_ui.h \
+	moth-wm-dialog_ui.h \
+	moth-wm-tweaks-dialog_ui.h \
+	moth-wm-workspace-dialog_ui.h \
 	workspace-resource.h \
 	workspace-resource.c
 
-xfwm4-workspace-dialog_ui.h: xfwm4-workspace-dialog.glade
+moth-wm-workspace-dialog_ui.h: moth-wm-workspace-dialog.glade
 	$(AM_V_GEN) $(XDT_CSOURCE) --static --strip-comments --strip-content --name=workspace_dialog_ui $< >$@
 
-xfwm4-dialog_ui.h: xfwm4-dialog.glade
-	$(AM_V_GEN) $(XDT_CSOURCE) --static --strip-comments --strip-content --name=xfwm4_dialog_ui $< >$@
+moth-wm-dialog_ui.h: moth-wm-dialog.glade
+	$(AM_V_GEN) $(XDT_CSOURCE) --static --strip-comments --strip-content --name=moth_wm_dialog_ui $< >$@
 
-xfwm4-tweaks-dialog_ui.h: xfwm4-tweaks-dialog.glade
+moth-wm-tweaks-dialog_ui.h: moth-wm-tweaks-dialog.glade
 	$(AM_V_GEN) $(XDT_CSOURCE) --static --strip-comments --strip-content --name=tweaks_dialog_ui $< >$@
 
 workspace-resource.h:
@@ -128,9 +117,9 @@ desktop_DATA = $(desktop_in_files:.desktop.in=.desktop)
 
 EXTRA_DIST = \
 	$(desktop_in_files)  \
-	xfwm4-workspace-dialog.glade  \
-	xfwm4-tweaks-dialog.glade  \
-	xfwm4-dialog.glade \
+	moth-wm-workspace-dialog.glade  \
+	moth-wm-tweaks-dialog.glade  \
+	moth-wm-dialog.glade \
 	workspace.gresource.xml \
 	monitor-icon.svg
 

@@ -17,7 +17,7 @@
 
 
         oroborus - (c) 2001 Ken Lynch
-        xfwm4    - (c) 2002-2015 Olivier Fourdan,
+        moth-wm    - (c) 2002-2015 Olivier Fourdan,
                        2008 Jannis Pohlmann
 
  */
@@ -44,7 +44,7 @@
 #include "compositor.h"
 #include "ui_style.h"
 
-#define CHANNEL_XFWM            "xfwm4"
+#define CHANNEL_MOTH_WM            "moth-wm"
 #define THEMERC                 "themerc"
 #define XPM_COLOR_SYMBOL_SIZE   24
 
@@ -73,7 +73,7 @@ static void              parseShortcut        (ScreenInfo *,
                                                GList *);
 static const gchar      *getShortcut          (const gchar *,
                                                GList *);
-static void              cb_xfwm4_channel_property_changed (XfconfChannel *,
+static void              cb_moth_wm_channel_property_changed (XfconfChannel *,
                                                            const gchar *,
                                                            const GValue *,
                                                            ScreenInfo *);
@@ -117,7 +117,7 @@ set_settings_margin (ScreenInfo *screen_info, int idx, int value)
             {
                 val = value;
             }
-            screen_info->params->xfwm_margins[idx] = val;
+            screen_info->params->moth_wm_margins[idx] = val;
             break;
         case STRUTS_TOP:
         case STRUTS_BOTTOM:
@@ -133,7 +133,7 @@ set_settings_margin (ScreenInfo *screen_info, int idx, int value)
             {
                 val = value;
             }
-            screen_info->params->xfwm_margins[idx] = val;
+            screen_info->params->moth_wm_margins[idx] = val;
             break;
         default:
             break;
@@ -203,11 +203,17 @@ set_placement_mode (ScreenInfo *screen_info, const char *value)
 static void
 loadRcData (ScreenInfo *screen_info, Settings *rc)
 {
-    if (!parseRc ("defaults", PACKAGE_DATADIR, rc))
+    gchar *user_config_dir;
+
+    if (!parseRc ("defaults.conf", SYSCONFDIR G_DIR_SEPARATOR_S "moth-wm", rc))
     {
         g_warning ("Missing defaults file");
         exit (1);
     }
+
+    user_config_dir = getUserConfigDir ();
+    parseRc ("settings.conf", user_config_dir, rc);
+    g_free (user_config_dir);
 }
 
 static void
@@ -217,7 +223,7 @@ loadXfconfData (ScreenInfo *screen_info, Settings *rc)
     for (i = XPM_COLOR_SYMBOL_SIZE; rc[i].option; ++i)
     {
         gchar *property_name = g_strconcat("/general/", rc[i].option, NULL);
-        if(xfconf_channel_has_property(screen_info->xfwm4_channel, property_name))
+        if(xfconf_channel_has_property(screen_info->moth_wm_channel, property_name))
         {
             if(rc[i].value)
             {
@@ -226,7 +232,7 @@ loadXfconfData (ScreenInfo *screen_info, Settings *rc)
             }
             rc[i].value = g_new0 (GValue, 1);
 
-            if(!xfconf_channel_get_property(screen_info->xfwm4_channel, property_name, rc[i].value))
+            if(!xfconf_channel_get_property(screen_info->moth_wm_channel, property_name, rc[i].value))
             {
                g_warning("get prop failed");
             }
@@ -234,7 +240,7 @@ loadXfconfData (ScreenInfo *screen_info, Settings *rc)
         else
         {
             if (rc[i].value)
-                xfconf_channel_set_property(screen_info->xfwm4_channel, property_name, rc[i].value);
+                xfconf_channel_set_property(screen_info->moth_wm_channel, property_name, rc[i].value);
         }
         g_free(property_name);
     }
@@ -378,7 +384,7 @@ loadTheme (ScreenInfo *screen_info, Settings *rc)
     GValue tmp_val = { 0, };
     GValue tmp_val2 = { 0, };
     DisplayInfo *display_info;
-    xfwmColorSymbol colsym[ XPM_COLOR_SYMBOL_SIZE + 1 ];
+    moth_wmColorSymbol colsym[ XPM_COLOR_SYMBOL_SIZE + 1 ];
     GtkWidget *widget;
     gchar *theme;
     const gchar *font;
@@ -397,7 +403,7 @@ loadTheme (ScreenInfo *screen_info, Settings *rc)
         g_free (color);
     }
 
-    /* Then load xfwm4 theme values */
+    /* Then load moth-wm theme values */
     theme = getThemeDir (getThemeName (screen_info, rc), THEMERC);
     parseRc (THEMERC, theme, rc);
 
@@ -476,62 +482,62 @@ loadTheme (ScreenInfo *screen_info, Settings *rc)
             continue;  /* There is no top decoration per se. */
 
         g_snprintf(imagename, sizeof (imagename), "%s-active", side_names[i]);
-        xfwmPixmapLoad (screen_info, &screen_info->sides[i][ACTIVE], theme, imagename, colsym);
+        moth_wmPixmapLoad (screen_info, &screen_info->sides[i][ACTIVE], theme, imagename, colsym);
 
         g_snprintf(imagename, sizeof (imagename), "%s-inactive", side_names[i]);
-        xfwmPixmapLoad (screen_info, &screen_info->sides[i][INACTIVE], theme, imagename, colsym);
+        moth_wmPixmapLoad (screen_info, &screen_info->sides[i][INACTIVE], theme, imagename, colsym);
 
         /* stretch bitmap alternatives */
         g_snprintf(imagename, sizeof (imagename), "%s-active-stretch", side_names[i]);
-        xfwmPixmapLoad (screen_info, &screen_info->sides_stretch[i][ACTIVE], theme, imagename, colsym);
+        moth_wmPixmapLoad (screen_info, &screen_info->sides_stretch[i][ACTIVE], theme, imagename, colsym);
 
         g_snprintf(imagename, sizeof (imagename), "%s-inactive-stretch", side_names[i]);
-        xfwmPixmapLoad (screen_info, &screen_info->sides_stretch[i][INACTIVE], theme, imagename, colsym);
+        moth_wmPixmapLoad (screen_info, &screen_info->sides_stretch[i][INACTIVE], theme, imagename, colsym);
     }
     for (i = 0; i < CORNER_COUNT; i++)
     {
         g_snprintf(imagename, sizeof (imagename), "%s-active", corner_names[i]);
-        xfwmPixmapLoad (screen_info, &screen_info->corners[i][ACTIVE], theme, imagename, colsym);
+        moth_wmPixmapLoad (screen_info, &screen_info->corners[i][ACTIVE], theme, imagename, colsym);
 
         g_snprintf(imagename, sizeof (imagename), "%s-inactive", corner_names[i]);
-        xfwmPixmapLoad (screen_info, &screen_info->corners[i][INACTIVE], theme, imagename, colsym);
+        moth_wmPixmapLoad (screen_info, &screen_info->corners[i][INACTIVE], theme, imagename, colsym);
 
         /* stretch bitmap alternatives */
         g_snprintf(imagename, sizeof (imagename), "%s-active-stretch", corner_names[i]);
-        xfwmPixmapLoad (screen_info, &screen_info->corners_stretch[i][ACTIVE], theme, imagename, colsym);
+        moth_wmPixmapLoad (screen_info, &screen_info->corners_stretch[i][ACTIVE], theme, imagename, colsym);
 
         g_snprintf(imagename, sizeof (imagename), "%s-inactive-stretch", corner_names[i]);
-        xfwmPixmapLoad (screen_info, &screen_info->corners_stretch[i][INACTIVE], theme, imagename, colsym);
+        moth_wmPixmapLoad (screen_info, &screen_info->corners_stretch[i][INACTIVE], theme, imagename, colsym);
     }
     for (i = 0; i < BUTTON_COUNT; i++)
     {
         for (j = 0; j < STATE_COUNT; j++)
         {
             g_snprintf(imagename, sizeof (imagename), "%s-%s", button_names[i], button_state_names[j]);
-            xfwmPixmapLoad (screen_info, &screen_info->buttons[i][j], theme, imagename, colsym);
+            moth_wmPixmapLoad (screen_info, &screen_info->buttons[i][j], theme, imagename, colsym);
         }
     }
     for (i = 0; i < TITLE_COUNT; i++)
     {
         g_snprintf(imagename, sizeof (imagename), "title-%d-active", i + 1);
-        xfwmPixmapLoad (screen_info, &screen_info->title[i][ACTIVE], theme, imagename, colsym);
+        moth_wmPixmapLoad (screen_info, &screen_info->title[i][ACTIVE], theme, imagename, colsym);
 
         g_snprintf(imagename, sizeof (imagename), "title-%d-inactive", i + 1);
-        xfwmPixmapLoad (screen_info, &screen_info->title[i][INACTIVE], theme, imagename, colsym);
+        moth_wmPixmapLoad (screen_info, &screen_info->title[i][INACTIVE], theme, imagename, colsym);
 
         g_snprintf(imagename, sizeof (imagename), "top-%d-active", i + 1);
-        xfwmPixmapLoad (screen_info, &screen_info->top[i][ACTIVE], theme, imagename, colsym);
+        moth_wmPixmapLoad (screen_info, &screen_info->top[i][ACTIVE], theme, imagename, colsym);
 
         g_snprintf(imagename, sizeof (imagename), "top-%d-inactive", i + 1);
-        xfwmPixmapLoad (screen_info, &screen_info->top[i][INACTIVE], theme, imagename, colsym);
+        moth_wmPixmapLoad (screen_info, &screen_info->top[i][INACTIVE], theme, imagename, colsym);
     }
 
     /* title stretch bitmap */
     g_strlcpy (imagename, "title-active-stretch", sizeof (imagename));
-    xfwmPixmapLoad (screen_info, &screen_info->sides_stretch[SIDE_TOP][ACTIVE], theme, imagename, colsym);
+    moth_wmPixmapLoad (screen_info, &screen_info->sides_stretch[SIDE_TOP][ACTIVE], theme, imagename, colsym);
 
     g_strlcpy (imagename, "title-inactive-stretch", sizeof (imagename));
-    xfwmPixmapLoad (screen_info, &screen_info->sides_stretch[SIDE_TOP][INACTIVE], theme, imagename, colsym);
+    moth_wmPixmapLoad (screen_info, &screen_info->sides_stretch[SIDE_TOP][INACTIVE], theme, imagename, colsym);
 
     screen_info->box_gc = createGC (screen_info, "#FFFFFF", GXxor, NULL, 2, TRUE);
 
@@ -774,6 +780,12 @@ loadSettings (ScreenInfo *screen_info)
 
     loadRcData (screen_info, rc);
     loadXfconfData (screen_info, rc);
+    /* A user-owned file is the final override, independent of Xfce's tree. */
+    {
+        gchar *user_config_dir = getUserConfigDir ();
+        parseRc ("settings.conf", user_config_dir, rc);
+        g_free (user_config_dir);
+    }
     loadTheme (screen_info, rc);
     update_grabs (screen_info);
 
@@ -965,33 +977,33 @@ unloadTheme (ScreenInfo *screen_info)
 
     for (i = 0; i < SIDE_COUNT; i++)
     {
-        xfwmPixmapFree (&screen_info->sides[i][ACTIVE]);
-        xfwmPixmapFree (&screen_info->sides[i][INACTIVE]);
+        moth_wmPixmapFree (&screen_info->sides[i][ACTIVE]);
+        moth_wmPixmapFree (&screen_info->sides[i][INACTIVE]);
 
-        xfwmPixmapFree (&screen_info->sides_stretch[i][ACTIVE]);
-        xfwmPixmapFree (&screen_info->sides_stretch[i][INACTIVE]);
+        moth_wmPixmapFree (&screen_info->sides_stretch[i][ACTIVE]);
+        moth_wmPixmapFree (&screen_info->sides_stretch[i][INACTIVE]);
     }
     for (i = 0; i < CORNER_COUNT; i++)
     {
-        xfwmPixmapFree (&screen_info->corners[i][ACTIVE]);
-        xfwmPixmapFree (&screen_info->corners[i][INACTIVE]);
+        moth_wmPixmapFree (&screen_info->corners[i][ACTIVE]);
+        moth_wmPixmapFree (&screen_info->corners[i][INACTIVE]);
 
-        xfwmPixmapFree (&screen_info->corners_stretch[i][ACTIVE]);
-        xfwmPixmapFree (&screen_info->corners_stretch[i][INACTIVE]);
+        moth_wmPixmapFree (&screen_info->corners_stretch[i][ACTIVE]);
+        moth_wmPixmapFree (&screen_info->corners_stretch[i][INACTIVE]);
     }
     for (i = 0; i < BUTTON_COUNT; i++)
     {
         for (j = 0; j < STATE_COUNT; j++)
         {
-            xfwmPixmapFree (&screen_info->buttons[i][j]);
+            moth_wmPixmapFree (&screen_info->buttons[i][j]);
         }
     }
     for (i = 0; i < TITLE_COUNT; i++)
     {
-        xfwmPixmapFree (&screen_info->title[i][ACTIVE]);
-        xfwmPixmapFree (&screen_info->title[i][INACTIVE]);
-        xfwmPixmapFree (&screen_info->top[i][ACTIVE]);
-        xfwmPixmapFree (&screen_info->top[i][INACTIVE]);
+        moth_wmPixmapFree (&screen_info->title[i][ACTIVE]);
+        moth_wmPixmapFree (&screen_info->title[i][INACTIVE]);
+        moth_wmPixmapFree (&screen_info->top[i][ACTIVE]);
+        moth_wmPixmapFree (&screen_info->top[i][INACTIVE]);
     }
     if (screen_info->box_gc != None)
     {
@@ -1100,15 +1112,15 @@ initSettings (ScreenInfo *screen_info)
     val = 0;
     i = 0;
 
-    screen_info->xfwm4_channel = xfconf_channel_new(CHANNEL_XFWM);
-    g_signal_connect (screen_info->xfwm4_channel, "property-changed",
-                      G_CALLBACK (cb_xfwm4_channel_property_changed), screen_info);
+    screen_info->moth_wm_channel = xfconf_channel_new(CHANNEL_MOTH_WM);
+    g_signal_connect (screen_info->moth_wm_channel, "property-changed",
+                      G_CALLBACK (cb_moth_wm_channel_property_changed), screen_info);
 
     keymap = myDisplayGetKeymap (display_info);
     g_signal_connect (keymap, "keys-changed",
                       G_CALLBACK (cb_keys_changed), screen_info);
 
-    screen_info->shortcuts_provider = xfce_shortcuts_provider_new ("xfwm4");
+    screen_info->shortcuts_provider = xfce_shortcuts_provider_new ("moth-wm");
     g_signal_connect (screen_info->shortcuts_provider, "shortcut-added",
                       G_CALLBACK (cb_shortcut_added), screen_info);
     g_signal_connect (screen_info->shortcuts_provider, "shortcut-removed",
@@ -1148,7 +1160,7 @@ closeSettings (ScreenInfo *screen_info)
 }
 
 static void
-cb_xfwm4_channel_property_changed(XfconfChannel *channel, const gchar *property_name, const GValue *value, ScreenInfo *screen_info)
+cb_moth_wm_channel_property_changed(XfconfChannel *channel, const gchar *property_name, const GValue *value, ScreenInfo *screen_info)
 {
     if (g_str_has_prefix(property_name, "/general/") == TRUE)
     {

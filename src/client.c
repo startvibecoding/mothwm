@@ -17,7 +17,7 @@
 
 
         oroborus - (c) 2001 Ken Lynch
-        xfwm4    - (c) 2002-2022 Olivier Fourdan
+        moth-wm    - (c) 2002-2022 Olivier Fourdan
 
  */
 
@@ -42,7 +42,7 @@
 #include <gtk/gtk.h>
 #include <libxfce4util/libxfce4util.h>
 
-#include <common/xfwm-common.h>
+#include <common/moth_wm-common.h>
 
 #include "client.h"
 #include "compositor.h"
@@ -367,7 +367,7 @@ clientUngrabButtons (Client *c)
 {
     g_return_if_fail (c != NULL);
     TRACE ("client \"%s\" (0x%lx)", c->name, c->window);
-    xfwm_device_ungrab_button (c->screen_info->display_info->devices, clientGetXDisplay (c),
+    moth_wm_device_ungrab_button (c->screen_info->display_info->devices, clientGetXDisplay (c),
                                AnyButton, AnyModifier, c->window);
 }
 
@@ -392,9 +392,9 @@ urgent_cb (gpointer data)
          */
         if (!screen_info->params->urgent_blink)
         {
-            if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_SEEN_ACTIVE))
+            if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_SEEN_ACTIVE))
             {
-                FLAG_TOGGLE (c->xfwm_flags, XFWM_FLAG_SEEN_ACTIVE);
+                FLAG_TOGGLE (c->moth_wm_flags, MOTH_WM_FLAG_SEEN_ACTIVE);
                 frameQueueDraw (c, FALSE);
             }
 
@@ -411,7 +411,7 @@ urgent_cb (gpointer data)
         if (c->blink_iterations < (2 * MAX_BLINK_ITERATIONS))
         {
             c->blink_iterations++;
-            FLAG_TOGGLE (c->xfwm_flags, XFWM_FLAG_SEEN_ACTIVE);
+            FLAG_TOGGLE (c->moth_wm_flags, MOTH_WM_FLAG_SEEN_ACTIVE);
             frameQueueDraw (c, FALSE);
             return TRUE;
         }
@@ -422,7 +422,7 @@ urgent_cb (gpointer data)
          */
         if (screen_info->params->repeat_urgent_blink)
         {
-            FLAG_TOGGLE (c->xfwm_flags, XFWM_FLAG_SEEN_ACTIVE);
+            FLAG_TOGGLE (c->moth_wm_flags, MOTH_WM_FLAG_SEEN_ACTIVE);
             frameQueueDraw (c, FALSE);
             c->blink_iterations = 1;
             return TRUE;
@@ -441,7 +441,7 @@ clientUpdateUrgency (Client *c)
     g_return_if_fail (c != NULL);
     TRACE ("client \"%s\" (0x%lx)", c->name, c->window);
 
-    FLAG_UNSET (c->xfwm_flags, XFWM_FLAG_SEEN_ACTIVE);
+    FLAG_UNSET (c->moth_wm_flags, MOTH_WM_FLAG_SEEN_ACTIVE);
     if (c->blink_timeout_id)
     {
         g_source_remove (c->blink_timeout_id);
@@ -454,7 +454,7 @@ clientUpdateUrgency (Client *c)
     if ((c->wmhints) && (c->wmhints->flags & XUrgencyHint))
     {
         FLAG_SET (c->wm_flags, WM_FLAG_URGENT);
-        if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_VISIBLE))
+        if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_VISIBLE))
         {
             c->blink_timeout_id =
                 g_timeout_add_full (G_PRIORITY_DEFAULT,
@@ -462,11 +462,11 @@ clientUpdateUrgency (Client *c)
                                     urgent_cb, c, NULL);
         }
     }
-    if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_SEEN_ACTIVE)
+    if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_SEEN_ACTIVE)
         && !FLAG_TEST (c->wm_flags, WM_FLAG_URGENT)
         && (c != clientGetFocus ()))
     {
-        FLAG_UNSET (c->xfwm_flags, XFWM_FLAG_SEEN_ACTIVE);
+        FLAG_UNSET (c->moth_wm_flags, MOTH_WM_FLAG_SEEN_ACTIVE);
         frameQueueDraw (c, FALSE);
     }
 }
@@ -788,14 +788,14 @@ clientConfigure (Client *c, XWindowChanges * wc, unsigned long mask, unsigned sh
 
     if (mask & CWX)
     {
-        if (!FLAG_TEST (c->xfwm_flags, XFWM_FLAG_MOVING_RESIZING))
+        if (!FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_MOVING_RESIZING))
         {
             c->x = wc->x;
         }
     }
     if (mask & CWY)
     {
-        if (!FLAG_TEST (c->xfwm_flags, XFWM_FLAG_MOVING_RESIZING))
+        if (!FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_MOVING_RESIZING))
         {
             c->y = wc->y;
         }
@@ -990,7 +990,7 @@ clientMoveResizeWindow (Client *c, XWindowChanges * wc, unsigned long mask)
     if (mask & (CWX | CWY | CWWidth | CWHeight))
     {
         /* Clear any previously saved pos flag from screen resize */
-        FLAG_UNSET (c->xfwm_flags, XFWM_FLAG_SAVED_POS);
+        FLAG_UNSET (c->moth_wm_flags, MOTH_WM_FLAG_SAVED_POS);
 
         if (FLAG_TEST (c->flags, CLIENT_FLAG_MAXIMIZED))
         {
@@ -1080,27 +1080,27 @@ clientApplyMWMHints (Client *c, gboolean update)
             {
                 if (c->mwm_hints->decorations & MWM_DECOR_ALL)
                 {
-                    FLAG_SET (c->xfwm_flags, XFWM_FLAG_HAS_BORDER | XFWM_FLAG_HAS_MENU);
+                    FLAG_SET (c->moth_wm_flags, MOTH_WM_FLAG_HAS_BORDER | MOTH_WM_FLAG_HAS_MENU);
                 }
                 else
                 {
-                    FLAG_UNSET (c->xfwm_flags, XFWM_FLAG_HAS_BORDER | XFWM_FLAG_HAS_MENU);
+                    FLAG_UNSET (c->moth_wm_flags, MOTH_WM_FLAG_HAS_BORDER | MOTH_WM_FLAG_HAS_MENU);
 
                     if (c->mwm_hints-> decorations & (MWM_DECOR_TITLE | MWM_DECOR_BORDER))
                     {
-                        FLAG_SET (c->xfwm_flags,  XFWM_FLAG_HAS_BORDER);
+                        FLAG_SET (c->moth_wm_flags,  MOTH_WM_FLAG_HAS_BORDER);
                     }
                     if (c->mwm_hints->decorations & MWM_DECOR_MENU)
                     {
-                        FLAG_SET (c->xfwm_flags, XFWM_FLAG_HAS_MENU);
+                        FLAG_SET (c->moth_wm_flags, MOTH_WM_FLAG_HAS_MENU);
                     }
                     if (c->mwm_hints->decorations & MWM_DECOR_MINIMIZE)
                     {
-                        FLAG_SET (c->xfwm_flags, XFWM_FLAG_HAS_HIDE);
+                        FLAG_SET (c->moth_wm_flags, MOTH_WM_FLAG_HAS_HIDE);
                     }
                     if (c->mwm_hints->decorations & MWM_DECOR_MAXIMIZE)
                     {
-                        FLAG_SET (c->xfwm_flags, XFWM_FLAG_HAS_MAXIMIZE);
+                        FLAG_SET (c->moth_wm_flags, MOTH_WM_FLAG_HAS_MAXIMIZE);
                     }
                 }
             }
@@ -1110,38 +1110,38 @@ clientApplyMWMHints (Client *c, gboolean update)
         {
             if (!(c->mwm_hints->functions & MWM_FUNC_ALL))
             {
-                FLAG_UNSET (c->xfwm_flags,
-                    XFWM_FLAG_HAS_CLOSE | XFWM_FLAG_HAS_HIDE |
-                    XFWM_FLAG_HAS_MAXIMIZE | XFWM_FLAG_HAS_MOVE |
-                    XFWM_FLAG_HAS_RESIZE);
+                FLAG_UNSET (c->moth_wm_flags,
+                    MOTH_WM_FLAG_HAS_CLOSE | MOTH_WM_FLAG_HAS_HIDE |
+                    MOTH_WM_FLAG_HAS_MAXIMIZE | MOTH_WM_FLAG_HAS_MOVE |
+                    MOTH_WM_FLAG_HAS_RESIZE);
             }
             else
             {
-                FLAG_SET (c->xfwm_flags,
-                    XFWM_FLAG_HAS_CLOSE | XFWM_FLAG_HAS_HIDE |
-                    XFWM_FLAG_HAS_MAXIMIZE | XFWM_FLAG_HAS_MOVE |
-                    XFWM_FLAG_HAS_RESIZE);
+                FLAG_SET (c->moth_wm_flags,
+                    MOTH_WM_FLAG_HAS_CLOSE | MOTH_WM_FLAG_HAS_HIDE |
+                    MOTH_WM_FLAG_HAS_MAXIMIZE | MOTH_WM_FLAG_HAS_MOVE |
+                    MOTH_WM_FLAG_HAS_RESIZE);
             }
 
             if (c->mwm_hints->functions & MWM_FUNC_CLOSE)
             {
-                FLAG_TOGGLE (c->xfwm_flags, XFWM_FLAG_HAS_CLOSE);
+                FLAG_TOGGLE (c->moth_wm_flags, MOTH_WM_FLAG_HAS_CLOSE);
             }
             if (c->mwm_hints->functions & MWM_FUNC_MINIMIZE)
             {
-                FLAG_TOGGLE (c->xfwm_flags, XFWM_FLAG_HAS_HIDE);
+                FLAG_TOGGLE (c->moth_wm_flags, MOTH_WM_FLAG_HAS_HIDE);
             }
             if (c->mwm_hints->functions & MWM_FUNC_MAXIMIZE)
             {
-                FLAG_TOGGLE (c->xfwm_flags, XFWM_FLAG_HAS_MAXIMIZE);
+                FLAG_TOGGLE (c->moth_wm_flags, MOTH_WM_FLAG_HAS_MAXIMIZE);
             }
             if (c->mwm_hints->functions & MWM_FUNC_RESIZE)
             {
-                FLAG_TOGGLE (c->xfwm_flags, XFWM_FLAG_HAS_RESIZE);
+                FLAG_TOGGLE (c->moth_wm_flags, MOTH_WM_FLAG_HAS_RESIZE);
             }
             if (c->mwm_hints->functions & MWM_FUNC_MOVE)
             {
-                FLAG_TOGGLE (c->xfwm_flags, XFWM_FLAG_HAS_MOVE);
+                FLAG_TOGGLE (c->moth_wm_flags, MOTH_WM_FLAG_HAS_MOVE);
             }
         }
     }
@@ -1215,8 +1215,8 @@ clientGetWMNormalHints (Client *c, gboolean update)
     /* Set/update gravity */
     c->gravity = c->size->flags & PWinGravity ? c->size->win_gravity : NorthWestGravity;
 
-    previous_value = FLAG_TEST (c->xfwm_flags, XFWM_FLAG_IS_RESIZABLE);
-    FLAG_UNSET (c->xfwm_flags, XFWM_FLAG_IS_RESIZABLE);
+    previous_value = FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_IS_RESIZABLE);
+    FLAG_UNSET (c->moth_wm_flags, MOTH_WM_FLAG_IS_RESIZABLE);
 
     wc.x = c->x;
     wc.y = c->y;
@@ -1292,7 +1292,7 @@ clientGetWMNormalHints (Client *c, gboolean update)
     if ((c->size->min_width < c->size->max_width) ||
         (c->size->min_height < c->size->max_height))
     {
-        FLAG_SET (c->xfwm_flags, XFWM_FLAG_IS_RESIZABLE);
+        FLAG_SET (c->moth_wm_flags, MOTH_WM_FLAG_IS_RESIZABLE);
     }
 
     if (update)
@@ -1305,7 +1305,7 @@ clientGetWMNormalHints (Client *c, gboolean update)
             }
             clientConfigure (c, &wc, CWX | CWY | CWWidth | CWHeight, CFG_CONSTRAINED | CFG_FORCE_REDRAW);
         }
-        else if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_IS_RESIZABLE) != previous_value)
+        else if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_IS_RESIZABLE) != previous_value)
         {
             frameQueueDraw (c, FALSE);
         }
@@ -1448,7 +1448,7 @@ clientApplyInitialState (Client *c)
     /* We check that afterwards to make sure all states are now known */
     if (FLAG_TEST (c->flags, CLIENT_FLAG_MAXIMIZED))
     {
-        if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_HAS_MAXIMIZE))
+        if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_HAS_MAXIMIZE))
         {
             unsigned long mode = 0L;
 
@@ -1476,7 +1476,7 @@ clientApplyInitialState (Client *c)
         clientUpdateLayerState (c);
     }
     if (FLAG_TEST (c->flags, CLIENT_FLAG_STICKY) &&
-        FLAG_TEST (c->xfwm_flags, XFWM_FLAG_HAS_STICK))
+        FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_HAS_STICK))
     {
         TRACE ("applying client's initial state: sticky");
         clientStick (c, TRUE);
@@ -1521,7 +1521,7 @@ clientUpdateIconPix (Client *c)
     gint size;
     GdkPixbuf *icon;
     int i;
-    xfwmPixmap *stretch_pixmap;
+    moth_wmPixmap *stretch_pixmap;
     gint filtered_state;
     gint frame_width;
     cairo_matrix_t matrix;
@@ -1534,10 +1534,10 @@ clientUpdateIconPix (Client *c)
     screen_info = c->screen_info;
     for (i = 0; i < STATE_TOGGLED; i++)
     {
-        xfwmPixmapFree (&c->appmenu[i]);
+        moth_wmPixmapFree (&c->appmenu[i]);
     }
 
-    if (xfwmPixmapNone(&screen_info->buttons[MENU_BUTTON][ACTIVE]))
+    if (moth_wmPixmapNone(&screen_info->buttons[MENU_BUTTON][ACTIVE]))
     {
         /* The current theme has no menu button */
         return;
@@ -1549,10 +1549,10 @@ clientUpdateIconPix (Client *c)
         frame_width = frameTopWidth (c, filtered_state);
         stretch_pixmap = &screen_info->sides_stretch[SIDE_TOP][filtered_state];
 
-        if (!xfwmPixmapNone(&screen_info->buttons[MENU_BUTTON][i]))
+        if (!moth_wmPixmapNone(&screen_info->buttons[MENU_BUTTON][i]))
         {
             /* If title is stretched, paint frame with offset instead */
-            if (!xfwmPixmapNone (stretch_pixmap))
+            if (!moth_wmPixmapNone (stretch_pixmap))
             {
                 x = frameButtonX (c, MENU_BUTTON, filtered_state);
 
@@ -1560,7 +1560,7 @@ clientUpdateIconPix (Client *c)
                 cairo_matrix_scale (&matrix,
                         stretch_pixmap->width / (double) frame_width, 1);
 
-                xfwmPixmapCreate (screen_info, &c->appmenu[i],
+                moth_wmPixmapCreate (screen_info, &c->appmenu[i],
                         screen_info->buttons[MENU_BUTTON][i].width,
                         screen_info->buttons[MENU_BUTTON][i].height);
 
@@ -1573,14 +1573,14 @@ clientUpdateIconPix (Client *c)
                     cairo_matrix_translate (&matrix, x, 0);
                 }
 
-                xfwmPixmapFillCustom (stretch_pixmap, &c->appmenu[i],
+                moth_wmPixmapFillCustom (stretch_pixmap, &c->appmenu[i],
                                       0, 0,
                                       frame_width, stretch_pixmap->height,
                                       &matrix, CAIRO_EXTEND_REPEAT);
             }
             else
             {
-                xfwmPixmapDuplicate (&screen_info->buttons[MENU_BUTTON][i], &c->appmenu[i]);
+                moth_wmPixmapDuplicate (&screen_info->buttons[MENU_BUTTON][i], &c->appmenu[i]);
             }
         }
     }
@@ -1594,9 +1594,9 @@ clientUpdateIconPix (Client *c)
         {
             for (i = 0; i < STATE_TOGGLED; i++)
             {
-                if (!xfwmPixmapNone(&c->appmenu[i]))
+                if (!moth_wmPixmapNone(&c->appmenu[i]))
                 {
-                    xfwmPixmapRenderGdkPixbuf (&c->appmenu[i], icon);
+                    moth_wmPixmapRenderGdkPixbuf (&c->appmenu[i], icon);
                 }
             }
             g_object_unref (icon);
@@ -1614,7 +1614,7 @@ update_icon_idle_cb (gpointer data)
     TRACE ("client \"%s\" (0x%lx)", c->name, c->window);
 
     clientUpdateIconPix (c);
-    if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_VISIBLE))
+    if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_VISIBLE))
     {
         frameQueueDraw (c, FALSE);
     }
@@ -1709,7 +1709,7 @@ clientFrame (DisplayInfo *display_info, Window w, gboolean recapture)
         goto out;
     }
 
-    if (w == screen_info->xfwm4_win)
+    if (w == screen_info->moth_wm_win)
     {
         TRACE ("not managing our own event window");
         compositorAddWindow (display_info, w, NULL);
@@ -1750,7 +1750,7 @@ clientFrame (DisplayInfo *display_info, Window w, gboolean recapture)
     c->size = NULL;
     c->flags = 0L;
     c->wm_flags = 0L;
-    c->xfwm_flags = XFWM_FLAG_INITIAL_VALUES;
+    c->moth_wm_flags = MOTH_WM_FLAG_INITIAL_VALUES;
     c->x = attr.x;
     c->y = attr.y;
     c->width = attr.width;
@@ -1779,7 +1779,7 @@ clientFrame (DisplayInfo *display_info, Window w, gboolean recapture)
     shaped = clientCheckShape(c);
     if (shaped)
     {
-        FLAG_UNSET (c->xfwm_flags, XFWM_FLAG_HAS_BORDER);
+        FLAG_UNSET (c->moth_wm_flags, MOTH_WM_FLAG_HAS_BORDER);
         FLAG_SET (c->flags, CLIENT_FLAG_HAS_SHAPE);
     }
 
@@ -1789,7 +1789,7 @@ clientFrame (DisplayInfo *display_info, Window w, gboolean recapture)
             && ((c->size->min_width < c->size->max_width)
                 || (c->size->min_height < c->size->max_height))))
     {
-        FLAG_SET (c->xfwm_flags, XFWM_FLAG_IS_RESIZABLE);
+        FLAG_SET (c->moth_wm_flags, MOTH_WM_FLAG_IS_RESIZABLE);
     }
 
     for (i = 0; i < BUTTON_COUNT; i++)
@@ -1818,7 +1818,7 @@ clientFrame (DisplayInfo *display_info, Window w, gboolean recapture)
 
     if (getOpacityLock (display_info, c->window))
     {
-        FLAG_SET (c->xfwm_flags, XFWM_FLAG_OPACITY_LOCKED);
+        FLAG_SET (c->moth_wm_flags, MOTH_WM_FLAG_OPACITY_LOCKED);
     }
 
     /* Timout for asynchronous icon update */
@@ -1858,7 +1858,7 @@ clientFrame (DisplayInfo *display_info, Window w, gboolean recapture)
     if (attr.map_state != IsUnmapped)
     {
         /* Reparent will send us unmap/map events */
-        FLAG_SET (c->xfwm_flags, XFWM_FLAG_MAP_PENDING);
+        FLAG_SET (c->moth_wm_flags, MOTH_WM_FLAG_MAP_PENDING);
     }
     c->ignore_unmap = 0;
     c->type = UNSET;
@@ -1887,7 +1887,7 @@ clientFrame (DisplayInfo *display_info, Window w, gboolean recapture)
     /* Reload from session */
     if (sessionMatchWinToSM (c))
     {
-        FLAG_SET (c->xfwm_flags, XFWM_FLAG_SESSION_MANAGED);
+        FLAG_SET (c->moth_wm_flags, MOTH_WM_FLAG_SESSION_MANAGED);
     }
 
     /* Beware, order of calls is important here ! */
@@ -1902,7 +1902,7 @@ clientFrame (DisplayInfo *display_info, Window w, gboolean recapture)
     clientGetGtkHideTitlebar(c);
 
     /* Once we know the type of window, we can initialize window position */
-    if (!FLAG_TEST (c->xfwm_flags, XFWM_FLAG_SESSION_MANAGED))
+    if (!FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_SESSION_MANAGED))
     {
         clientCoordGravitate (c, c->gravity, APPLY, &c->x, &c->y);
         if (attr.map_state == IsUnmapped)
@@ -1977,7 +1977,7 @@ clientFrame (DisplayInfo *display_info, Window w, gboolean recapture)
         XCreateWindow (display_info->dpy, screen_info->xroot, 0, 0, 1, 1, 0,
         c->depth, InputOutput, c->visual, valuemask, &attributes);
 #ifdef HAVE_XI2
-    xfwm_device_configure_xi2_event_mask (display_info->devices, display_info->dpy,
+    moth_wm_device_configure_xi2_event_mask (display_info->devices, display_info->dpy,
                                           c->frame, attributes.event_mask);
 #endif
 
@@ -2016,7 +2016,7 @@ clientFrame (DisplayInfo *display_info, Window w, gboolean recapture)
 
     for (i = 0; i < STATE_TOGGLED; i++)
     {
-        xfwmPixmapInit (screen_info, &c->appmenu[i]);
+        moth_wmPixmapInit (screen_info, &c->appmenu[i]);
     }
 
     for (i = 0; i < SIDE_COUNT; i++)
@@ -2024,41 +2024,41 @@ clientFrame (DisplayInfo *display_info, Window w, gboolean recapture)
         if (i == SIDE_TOP)
             continue;  /* Keep SIDE_TOP for later */
 
-        xfwmWindowCreate (screen_info, c->visual, c->depth, c->frame,
+        moth_wmWindowCreate (screen_info, c->visual, c->depth, c->frame,
             &c->sides[i], NoEventMask,
             myDisplayGetCursorResize(screen_info->display_info, CORNER_COUNT + i));
     }
 
     for (i = 0; i < CORNER_COUNT; i++)
     {
-        xfwmWindowCreate (screen_info, c->visual, c->depth, c->frame,
+        moth_wmWindowCreate (screen_info, c->visual, c->depth, c->frame,
             &c->corners[i], NoEventMask,
             myDisplayGetCursorResize(screen_info->display_info, i));
     }
 
-    xfwmWindowCreate (screen_info, c->visual, c->depth, c->frame,
+    moth_wmWindowCreate (screen_info, c->visual, c->depth, c->frame,
         &c->title, NoEventMask, None);
 
     /*create the top side window AFTER the title window since they overlap
        and the top side window should be on top */
 
-    xfwmWindowCreate (screen_info, c->visual, c->depth, c->frame,
+    moth_wmWindowCreate (screen_info, c->visual, c->depth, c->frame,
         &c->sides[SIDE_TOP], NoEventMask,
         myDisplayGetCursorResize(screen_info->display_info, CORNER_COUNT + SIDE_TOP));
 
     /*
      * The pieces along the right and bottom edges are pinned to those edges,
-     * so a resize of the frame takes them with it. See xfwmWindowSetGravity().
+     * so a resize of the frame takes them with it. See moth_wmWindowSetGravity().
      */
-    xfwmWindowSetGravity (&c->sides[SIDE_RIGHT], NorthEastGravity);
-    xfwmWindowSetGravity (&c->sides[SIDE_BOTTOM], SouthWestGravity);
-    xfwmWindowSetGravity (&c->corners[CORNER_TOP_RIGHT], NorthEastGravity);
-    xfwmWindowSetGravity (&c->corners[CORNER_BOTTOM_LEFT], SouthWestGravity);
-    xfwmWindowSetGravity (&c->corners[CORNER_BOTTOM_RIGHT], SouthEastGravity);
+    moth_wmWindowSetGravity (&c->sides[SIDE_RIGHT], NorthEastGravity);
+    moth_wmWindowSetGravity (&c->sides[SIDE_BOTTOM], SouthWestGravity);
+    moth_wmWindowSetGravity (&c->corners[CORNER_TOP_RIGHT], NorthEastGravity);
+    moth_wmWindowSetGravity (&c->corners[CORNER_BOTTOM_LEFT], SouthWestGravity);
+    moth_wmWindowSetGravity (&c->corners[CORNER_BOTTOM_RIGHT], SouthEastGravity);
 
     for (i = 0; i < BUTTON_COUNT; i++)
     {
-        xfwmWindowCreate (screen_info, c->visual, c->depth, c->frame,
+        moth_wmWindowCreate (screen_info, c->visual, c->depth, c->frame,
             &c->buttons[i], BUTTON_EVENT_MASK, None);
     }
     clientUpdateIconPix (c);
@@ -2082,18 +2082,18 @@ clientFrame (DisplayInfo *display_info, Window w, gboolean recapture)
     {
         if (i != SIDE_TOP)
         {
-            xfwmWindowRaise (&c->sides[i]);
+            moth_wmWindowRaise (&c->sides[i]);
         }
     }
     for (i = 0; i < CORNER_COUNT; i++)
     {
-        xfwmWindowRaise (&c->corners[i]);
+        moth_wmWindowRaise (&c->corners[i]);
     }
-    xfwmWindowRaise (&c->title);
-    xfwmWindowRaise (&c->sides[SIDE_TOP]);
+    moth_wmWindowRaise (&c->title);
+    moth_wmWindowRaise (&c->sides[SIDE_TOP]);
     for (i = 0; i < BUTTON_COUNT; i++)
     {
-        xfwmWindowRaise (&c->buttons[i]);
+        moth_wmWindowRaise (&c->buttons[i]);
     }
 
     TRACE ("now calling configure for the new window \"%s\" (0x%lx)", c->name, c->window);
@@ -2223,23 +2223,23 @@ clientUnframe (Client *c, gboolean remap)
                          display_info->atoms[NET_WM_ALLOWED_ACTIONS]);
     }
 
-    xfwmWindowDelete (&c->title);
+    moth_wmWindowDelete (&c->title);
 
     for (i = 0; i < SIDE_COUNT; i++)
     {
-        xfwmWindowDelete (&c->sides[i]);
+        moth_wmWindowDelete (&c->sides[i]);
     }
     for (i = 0; i < CORNER_COUNT; i++)
     {
-        xfwmWindowDelete (&c->corners[i]);
+        moth_wmWindowDelete (&c->corners[i]);
     }
     for (i = 0; i < STATE_TOGGLED; i++)
     {
-        xfwmPixmapFree (&c->appmenu[i]);
+        moth_wmPixmapFree (&c->appmenu[i]);
     }
     for (i = 0; i < BUTTON_COUNT; i++)
     {
-        xfwmWindowDelete (&c->buttons[i]);
+        moth_wmWindowDelete (&c->buttons[i]);
     }
     if (FLAG_TEST (c->flags, CLIENT_FLAG_HAS_STRUT))
     {
@@ -2257,7 +2257,7 @@ clientFrameAll (ScreenInfo *screen_info)
 {
     DisplayInfo *display_info;
     XWindowAttributes attr;
-    xfwmWindow shield;
+    moth_wmWindow shield;
     Window w1, w2, *wins;
     unsigned int count, i;
 
@@ -2265,7 +2265,7 @@ clientFrameAll (ScreenInfo *screen_info)
 
     display_info = screen_info->display_info;
     clientSetFocus (screen_info, NULL, myDisplayGetCurrentTime (display_info), NO_FOCUS_FLAG);
-    xfwmWindowTemp (screen_info,
+    moth_wmWindowTemp (screen_info,
                     NULL, 0,
                     screen_info->xroot,
                     &shield,
@@ -2299,7 +2299,7 @@ clientFrameAll (ScreenInfo *screen_info)
         XFree (wins);
     }
     clientFocusTop (screen_info, WIN_LAYER_FULLSCREEN, myDisplayGetCurrentTime (display_info));
-    xfwmWindowDelete (&shield);
+    moth_wmWindowDelete (&shield);
     myDisplayUngrabServer (display_info);
     XSync (display_info->dpy, FALSE);
 }
@@ -2419,7 +2419,7 @@ clientSetWorkspaceSingle (Client *c, guint ws)
             setHint (display_info, c->window, NET_WM_DESKTOP, (unsigned long) ws);
         }
     }
-    FLAG_SET (c->xfwm_flags, XFWM_FLAG_WORKSPACE_SET);
+    FLAG_SET (c->moth_wm_flags, MOTH_WM_FLAG_WORKSPACE_SET);
 }
 
 void
@@ -2475,7 +2475,7 @@ clientShowSingle (Client *c, gboolean deiconify)
 
     g_return_if_fail (c != NULL);
 
-    if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_VISIBLE))
+    if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_VISIBLE))
     {
         /* Should we map the window if it is visible? */
         return;
@@ -2487,7 +2487,7 @@ clientShowSingle (Client *c, gboolean deiconify)
     if ((c->win_workspace == screen_info->current_ws) || FLAG_TEST (c->flags, CLIENT_FLAG_STICKY))
     {
         TRACE ("showing client \"%s\" (0x%lx)", c->name, c->window);
-        FLAG_SET (c->xfwm_flags, XFWM_FLAG_VISIBLE);
+        FLAG_SET (c->moth_wm_flags, MOTH_WM_FLAG_VISIBLE);
         myDisplayErrorTrapPush (display_info);
         XMapWindow (display_info->dpy, c->frame);
         if (!FLAG_TEST (c->flags, CLIENT_FLAG_SHADED))
@@ -2523,7 +2523,7 @@ clientShow (Client *c, gboolean deiconify)
         c2 = (Client *) list->data;
         clientSetWorkspaceSingle (c2, c->win_workspace);
         /* Ignore request before if the window is not yet managed */
-        if (!FLAG_TEST (c2->xfwm_flags, XFWM_FLAG_MANAGED))
+        if (!FLAG_TEST (c2->moth_wm_flags, MOTH_WM_FLAG_MANAGED))
         {
             continue;
         }
@@ -2551,9 +2551,9 @@ clientWithdrawSingle (Client *c, GList *exclude_list, gboolean iconify)
     display_info = screen_info->display_info;
 
     clientPassFocus(c->screen_info, c, exclude_list);
-    if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_VISIBLE))
+    if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_VISIBLE))
     {
-        FLAG_UNSET (c->xfwm_flags, XFWM_FLAG_VISIBLE);
+        FLAG_UNSET (c->moth_wm_flags, MOTH_WM_FLAG_VISIBLE);
         c->ignore_unmap++;
         /* Adjust to urgency state as the window is not visible */
         clientUpdateUrgency (c);
@@ -2593,7 +2593,7 @@ clientWithdraw (Client *c, guint ws, gboolean iconify)
         c2 = (Client *) list->data;
 
         /* Ignore request before if the window is not yet managed */
-        if (!FLAG_TEST (c2->xfwm_flags, XFWM_FLAG_MANAGED))
+        if (!FLAG_TEST (c2->moth_wm_flags, MOTH_WM_FLAG_MANAGED))
         {
             continue;
         }
@@ -2681,7 +2681,7 @@ clientClearAllShowDesktop (ScreenInfo *screen_info)
         for (list = screen_info->windows_stack; list; list = g_list_next (list))
         {
             Client *c = (Client *) list->data;
-            FLAG_UNSET (c->xfwm_flags, XFWM_FLAG_WAS_SHOWN);
+            FLAG_UNSET (c->moth_wm_flags, MOTH_WM_FLAG_WAS_SHOWN);
         }
         screen_info->show_desktop = FALSE;
         sendRootMessage (screen_info, NET_SHOWING_DESKTOP, screen_info->show_desktop,
@@ -2707,7 +2707,7 @@ clientToggleShowDesktop (ScreenInfo *screen_info)
             if ((c->type & WINDOW_REGULAR_FOCUSABLE)
                 && !FLAG_TEST (c->flags, CLIENT_FLAG_ICONIFIED | CLIENT_FLAG_SKIP_TASKBAR))
             {
-                FLAG_SET (c->xfwm_flags, XFWM_FLAG_WAS_SHOWN);
+                FLAG_SET (c->moth_wm_flags, MOTH_WM_FLAG_WAS_SHOWN);
                 clientWithdraw (c, c->win_workspace, TRUE);
             }
         }
@@ -2718,11 +2718,11 @@ clientToggleShowDesktop (ScreenInfo *screen_info)
         for (list = g_list_last(screen_info->windows_stack); list; list = g_list_previous (list))
         {
             Client *c = (Client *) list->data;
-            if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_WAS_SHOWN))
+            if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_WAS_SHOWN))
             {
                 clientShow (c, TRUE);
             }
-            FLAG_UNSET (c->xfwm_flags, XFWM_FLAG_WAS_SHOWN);
+            FLAG_UNSET (c->moth_wm_flags, MOTH_WM_FLAG_WAS_SHOWN);
         }
         clientFocusTop (screen_info, WIN_LAYER_FULLSCREEN, myDisplayGetCurrentTime (screen_info->display_info));
     }
@@ -2749,7 +2749,7 @@ clientActivate (Client *c, guint32 timestamp, gboolean source_is_application)
             /* We might be able to avoid this if we are about to switch workspace */
             clientAdjustFullscreenLayer (focused, FALSE);
         }
-        if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_WAS_SHOWN))
+        if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_WAS_SHOWN))
         {
             /* We are explicitely activating a window that was shown before show-desktop */
             clientClearAllShowDesktop (screen_info);
@@ -2951,7 +2951,7 @@ clientShade (Client *c)
     display_info = screen_info->display_info;
 
     FLAG_SET (c->flags, CLIENT_FLAG_SHADED);
-    if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_MANAGED))
+    if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_MANAGED))
     {
         mask = (CWWidth | CWHeight);
         if (clientConstrainPos (c, FALSE))
@@ -2961,7 +2961,7 @@ clientShade (Client *c)
             mask |= (CWX | CWY);
         }
 
-        if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_VISIBLE))
+        if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_VISIBLE))
         {
             c->ignore_unmap++;
         }
@@ -3006,9 +3006,9 @@ clientUnshade (Client *c)
     display_info = screen_info->display_info;
 
     FLAG_UNSET (c->flags, CLIENT_FLAG_SHADED);
-    if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_MANAGED))
+    if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_MANAGED))
     {
-        if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_VISIBLE))
+        if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_VISIBLE))
         {
             myDisplayErrorTrapPush (display_info);
             XMapWindow (display_info->dpy, c->window);
@@ -3181,7 +3181,7 @@ clientUpdateFullscreenSize (Client *c)
         c->height = c->pre_fullscreen_geometry.height;
     }
 
-    if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_MANAGED))
+    if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_MANAGED))
     {
         clientReconfigure (c, CFG_FORCE_REDRAW);
     }
@@ -3228,7 +3228,7 @@ void clientSetFullscreenMonitor (Client *c, gint top, gint bottom, gint left, gi
     screen_info = c->screen_info;
     display_info = screen_info->display_info;
 
-    num_monitors = xfwm_get_n_monitors (screen_info->gscr);
+    num_monitors = moth_wm_get_n_monitors (screen_info->gscr);
     if ((top >= 0)    && (top < num_monitors)    &&
         (bottom >= 0) && (bottom < num_monitors) &&
         (left >= 0)   && (left < num_monitors)   &&
@@ -3557,7 +3557,7 @@ clientToggleMaximizedAtPoint (Client *c, gint cx, gint cy, int mode, gboolean re
 
     /* Maximized windows w/out border cannot be resized, update allowed actions */
     clientSetNetActions (c);
-    if (restore_position && FLAG_TEST (c->xfwm_flags, XFWM_FLAG_MANAGED))
+    if (restore_position && FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_MANAGED))
     {
         if (FLAG_TEST (c->flags, CLIENT_FLAG_SHADED))
         {
@@ -3567,7 +3567,7 @@ clientToggleMaximizedAtPoint (Client *c, gint cx, gint cy, int mode, gboolean re
         clientReconfigure (c, CFG_FORCE_REDRAW);
     }
     /* Do not update the state while moving/resizing, CSD windows may resize */
-    if (!FLAG_TEST (c->xfwm_flags, XFWM_FLAG_MOVING_RESIZING))
+    if (!FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_MOVING_RESIZING))
     {
         clientSetNetState (c);
     }
@@ -3869,7 +3869,7 @@ clientTile (Client *c, gint cx, gint cy, tilePositionType tile, gboolean send_co
         clientReconfigure (c, CFG_FORCE_REDRAW);
     }
     /* Do not update the state while moving/resizing, CSD windows may resize */
-    if (!FLAG_TEST (c->xfwm_flags, XFWM_FLAG_MOVING_RESIZING))
+    if (!FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_MOVING_RESIZING))
     {
         clientSetNetState (c);
     }
@@ -4030,7 +4030,7 @@ clientSetOpacity (Client *c, guint32 opacity, guint32 clear, guint32 xor)
 
     c->opacity_flags = (c->opacity_flags & ~clear) ^ xor;
 
-    if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_OPACITY_LOCKED))
+    if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_OPACITY_LOCKED))
     {
         applied = c->opacity;
     }
@@ -4080,7 +4080,7 @@ clientDecOpacity (Client *c)
         return;
     }
 
-    if ((c->opacity > OPACITY_SET_MIN) && !(FLAG_TEST (c->xfwm_flags, XFWM_FLAG_OPACITY_LOCKED)))
+    if ((c->opacity > OPACITY_SET_MIN) && !(FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_OPACITY_LOCKED)))
     {
          clientSetOpacity (c, c->opacity - OPACITY_SET_STEP, 0, 0);
     }
@@ -4100,7 +4100,7 @@ clientIncOpacity (Client *c)
         return;
     }
 
-    if ((c->opacity < NET_WM_OPAQUE) && !(FLAG_TEST (c->xfwm_flags, XFWM_FLAG_OPACITY_LOCKED)))
+    if ((c->opacity < NET_WM_OPAQUE) && !(FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_OPACITY_LOCKED)))
     {
          guint opacity = c->opacity + OPACITY_SET_STEP;
 
@@ -4165,14 +4165,14 @@ clientScreenResize(ScreenInfo *screen_info, gboolean fully_visible, gboolean rel
             {
                 configure_flags |= CFG_KEEP_VISIBLE;
             }
-            if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_SAVED_POS))
+            if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_SAVED_POS))
             {
                 wc.x = c->pre_relayout_x;
                 wc.y = c->pre_relayout_y;
             }
             else
             {
-                FLAG_SET (c->xfwm_flags, XFWM_FLAG_SAVED_POS);
+                FLAG_SET (c->moth_wm_flags, MOTH_WM_FLAG_SAVED_POS);
 
                 c->pre_relayout_x = c->x;
                 c->pre_relayout_y = c->y;
@@ -4202,13 +4202,13 @@ clientUpdateCursor (Client *c)
 
     for (i = 0; i < SIDE_COUNT; i++)
     {
-        xfwmWindowSetCursor (&c->sides[i],
+        moth_wmWindowSetCursor (&c->sides[i],
             myDisplayGetCursorResize(display_info, CORNER_COUNT + i));
     }
 
     for (i = 0; i < CORNER_COUNT; i++)
     {
-        xfwmWindowSetCursor (&c->corners[i],
+        moth_wmWindowSetCursor (&c->corners[i],
             myDisplayGetCursorResize(display_info, i));
     }
 }
@@ -4228,7 +4228,7 @@ clientUpdateAllCursor (ScreenInfo *screen_info)
 }
 
 static eventFilterStatus
-clientButtonPressEventFilter (XfwmEvent *event, gpointer data)
+clientButtonPressEventFilter (MothWmEvent *event, gpointer data)
 {
     ScreenInfo *screen_info;
     DisplayInfo *display_info;
@@ -4253,13 +4253,13 @@ clientButtonPressEventFilter (XfwmEvent *event, gpointer data)
 
     switch (event->meta.type)
     {
-        case XFWM_EVENT_BUTTON:
+        case MOTH_WM_EVENT_BUTTON:
             if (!event->button.pressed)
             {
                 pressed = FALSE;
             }
             break;
-        case XFWM_EVENT_CROSSING:
+        case MOTH_WM_EVENT_CROSSING:
             if ((event->crossing.mode == NotifyGrab) ||
                 (event->crossing.mode == NotifyUngrab) ||
                 (event->meta.window != MYWINDOW_XWINDOW (c->buttons[b])))
@@ -4277,7 +4277,7 @@ clientButtonPressEventFilter (XfwmEvent *event, gpointer data)
                 frameQueueDraw (c, FALSE);
             }
             break;
-        case XFWM_EVENT_XEVENT:
+        case MOTH_WM_EVENT_XEVENT:
             if ((event->meta.xevent->type == UnmapNotify) && (event->meta.window == c->window))
             {
                 pressed = FALSE;
@@ -4302,7 +4302,7 @@ clientButtonPressEventFilter (XfwmEvent *event, gpointer data)
 }
 
 void
-clientButtonPress (Client *c, Window w, XfwmEventButton *event)
+clientButtonPress (Client *c, Window w, MothWmEventButton *event)
 {
     ScreenInfo *screen_info;
     DisplayInfo *display_info;
@@ -4325,7 +4325,7 @@ clientButtonPress (Client *c, Window w, XfwmEventButton *event)
     display_info = screen_info->display_info;
 
     myDisplayErrorTrapPush (display_info);
-    g1 = xfwm_device_grab (display_info->devices, &display_info->devices->pointer,
+    g1 = moth_wm_device_grab (display_info->devices, &display_info->devices->pointer,
                            display_info->dpy, w, FALSE,
                            ButtonReleaseMask | EnterWindowMask | LeaveWindowMask,
                            GrabModeAsync, screen_info->xroot, None,
@@ -4352,7 +4352,7 @@ clientButtonPress (Client *c, Window w, XfwmEventButton *event)
     TRACE ("leaving button press loop");
 
     myDisplayErrorTrapPush (display_info);
-    xfwm_device_ungrab (display_info->devices, &display_info->devices->pointer,
+    moth_wm_device_ungrab (display_info->devices, &display_info->devices->pointer,
                         display_info->dpy, myDisplayGetCurrentTime (display_info));
     myDisplayErrorTrapPopIgnored (display_info);
 
@@ -4412,7 +4412,7 @@ clientButtonPress (Client *c, Window w, XfwmEventButton *event)
     }
 }
 
-xfwmPixmap *
+moth_wmPixmap *
 clientGetButtonPixmap (Client *c, int button, int state)
 {
     ScreenInfo *screen_info;
@@ -4423,28 +4423,28 @@ clientGetButtonPixmap (Client *c, int button, int state)
     {
         case MENU_BUTTON:
             if ((screen_info->params->show_app_icon)
-                && (!xfwmPixmapNone(&c->appmenu[state])))
+                && (!moth_wmPixmapNone(&c->appmenu[state])))
             {
                 return &c->appmenu[state];
             }
             break;
         case SHADE_BUTTON:
             if (FLAG_TEST (c->flags, CLIENT_FLAG_SHADED)
-                && (!xfwmPixmapNone(&screen_info->buttons[SHADE_BUTTON][state + STATE_TOGGLED])))
+                && (!moth_wmPixmapNone(&screen_info->buttons[SHADE_BUTTON][state + STATE_TOGGLED])))
             {
                 return &screen_info->buttons[SHADE_BUTTON][state + STATE_TOGGLED];
             }
             break;
         case STICK_BUTTON:
             if (FLAG_TEST (c->flags, CLIENT_FLAG_STICKY)
-                && (!xfwmPixmapNone(&screen_info->buttons[STICK_BUTTON][state + STATE_TOGGLED])))
+                && (!moth_wmPixmapNone(&screen_info->buttons[STICK_BUTTON][state + STATE_TOGGLED])))
             {
                 return &screen_info->buttons[STICK_BUTTON][state + STATE_TOGGLED];
             }
             break;
         case MAXIMIZE_BUTTON:
             if (FLAG_TEST (c->flags, CLIENT_FLAG_MAXIMIZED)
-                && (!xfwmPixmapNone(&screen_info->buttons[MAXIMIZE_BUTTON][state + STATE_TOGGLED])))
+                && (!moth_wmPixmapNone(&screen_info->buttons[MAXIMIZE_BUTTON][state + STATE_TOGGLED])))
             {
                 return &screen_info->buttons[MAXIMIZE_BUTTON][state + STATE_TOGGLED];
             }
@@ -4466,8 +4466,8 @@ clientCanPrelight (Client *c, int button)
 {
     g_return_val_if_fail (c != NULL, FALSE);
 
-    return (!xfwmPixmapNone (clientGetButtonPixmap (c, button, PRELIGHT)) ||
-            !xfwmPixmapNone (clientGetButtonPixmap (c, button, INACTIVE_PRELIGHT)));
+    return (!moth_wmPixmapNone (clientGetButtonPixmap (c, button, PRELIGHT)) ||
+            !moth_wmPixmapNone (clientGetButtonPixmap (c, button, INACTIVE_PRELIGHT)));
 }
 
 int
@@ -4476,7 +4476,7 @@ clientGetButtonState (Client *c, int button, int state)
     if (state == INACTIVE)
     {
         if ((c->button_status[button] == BUTTON_STATE_PRELIGHT) &&
-            !xfwmPixmapNone(clientGetButtonPixmap(c, button, INACTIVE_PRELIGHT)))
+            !moth_wmPixmapNone(clientGetButtonPixmap(c, button, INACTIVE_PRELIGHT)))
         {
             return INACTIVE_PRELIGHT;
         }
@@ -4489,13 +4489,13 @@ clientGetButtonState (Client *c, int button, int state)
      * theme ships no image for that state, so the entry itself has to be tested.
      */
     if ((c->button_status[button] == BUTTON_STATE_PRESSED) &&
-        !xfwmPixmapNone (clientGetButtonPixmap (c, button, PRESSED)))
+        !moth_wmPixmapNone (clientGetButtonPixmap (c, button, PRESSED)))
     {
         return (PRESSED);
     }
 
     if ((c->button_status[button] == BUTTON_STATE_PRELIGHT) &&
-        !xfwmPixmapNone (clientGetButtonPixmap (c, button, PRELIGHT)))
+        !moth_wmPixmapNone (clientGetButtonPixmap (c, button, PRELIGHT)))
     {
         return (PRELIGHT);
     }

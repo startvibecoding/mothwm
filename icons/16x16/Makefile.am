@@ -1,7 +1,7 @@
 iconsdir = $(datadir)/icons/hicolor/16x16/apps
 icons_DATA =								\
-	org.xfce.xfwm4-tweaks.png							\
+	org.xfce.moth-wm-tweaks.png							\
 	org.xfce.workspaces.png						\
-	org.xfce.xfwm4.png
+	org.xfce.moth-wm.png
 
 EXTRA_DIST = $(icons_DATA)

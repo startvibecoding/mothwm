@@ -39,11 +39,11 @@
 #include <libxfce4ui/libxfce4ui.h>
 #include <xfconf/xfconf.h>
 
-#include <common/xfwm-common.h>
+#include <common/moth_wm-common.h>
 
-#include "xfwm4-workspace-dialog_ui.h"
+#include "moth-wm-workspace-dialog_ui.h"
 
-#define WORKSPACES_CHANNEL         "xfwm4"
+#define WORKSPACES_CHANNEL         "moth-wm"
 
 #define WORKSPACE_NAMES_PROP       "/general/workspace_names"
 #define WORKSPACE_COUNT_PROP       "/general/workspace_count"
@@ -128,7 +128,10 @@ workspace_names_update_xfconf(gint workspace,
     }
 
     if(do_update_xfconf)
-        xfconf_channel_set_string_list(channel, WORKSPACE_NAMES_PROP, (const gchar **)names);
+        {
+            xfconf_channel_set_string_list(channel, WORKSPACE_NAMES_PROP, (const gchar **)names);
+            moth_wm_save_settings (channel);
+        }
 
     g_strfreev(names);
 }
@@ -352,7 +355,7 @@ workspace_dialog_configure_widgets (GtkBuilder *builder,
     GtkWidget *margin_left_spinbutton = GTK_WIDGET (gtk_builder_get_object (builder, "margin_left_spinbutton"));
 
     /* Set monitor icon */
-    monitor = gdk_pixbuf_new_from_resource ("/org/xfce/xfwm4/monitor-icon.pixdata", NULL);
+    monitor = gdk_pixbuf_new_from_resource ("/org/xfce/moth-wm/monitor-icon.pixdata", NULL);
     if(G_LIKELY (monitor != NULL))
     {
         image = GTK_WIDGET (gtk_builder_get_object (builder, "monitor_icon"));
@@ -361,7 +364,7 @@ workspace_dialog_configure_widgets (GtkBuilder *builder,
     }
 
     /* Set max margins range */
-    xfwm_get_screen_dimensions (&wmax, &hmax);
+    moth_wm_get_screen_dimensions (&wmax, &hmax);
     wmax /= 4;
     hmax /= 4;
 
@@ -407,7 +410,7 @@ workspace_dialog_response (GtkWidget *dialog,
 {
     if (response_id == GTK_RESPONSE_HELP)
     {
-        xfce_dialog_show_help (GTK_WINDOW (dialog), "xfwm4",
+        xfce_dialog_show_help (GTK_WINDOW (dialog), "moth-wm",
                                "workspaces", NULL);
     }
     else
@@ -460,6 +463,8 @@ main(int argc, gchar **argv)
     }
 
     channel = xfconf_channel_get(WORKSPACES_CHANNEL);
+    g_signal_connect (channel, "property-changed",
+                      G_CALLBACK (moth_wm_settings_changed), NULL);
 
     if (xfce_titled_dialog_get_type () == 0)
       return 1;
@@ -489,7 +494,7 @@ main(int argc, gchar **argv)
 
             /* Get plug child widget */
             plug_child = GTK_WIDGET (gtk_builder_get_object (builder, "plug-child"));
-            xfwm_widget_reparent (plug_child, plug);
+            moth_wm_widget_reparent (plug_child, plug);
             gtk_widget_show (plug_child);
 
             /* To prevent the settings dialog to be saved in the session */

@@ -1,6 +1,6 @@
 dnl configure.ac
 dnl
-dnl xfwm4 - window manager for the Xfce4 desktop environment
+dnl moth-wm - window manager for the Xfce4 desktop environment
 dnl
 
 m4_define([glib_minimum_version], [2.72.0])
@@ -25,7 +25,7 @@ AC_COPYRIGHT([Copyright (c) 2002-2024
         The Xfce development team. All rights reserved.
 
 Written for Xfce by Olivier Fourdan <fourdan@xfce.org>.])
-AC_INIT([xfwm4], [xdt_version], [https://gitlab.xfce.org/xfce/xfwm4])
+AC_INIT([moth-wm], [xdt_version], [https://gitlab.xfce.org/xfce/moth-wm])
 AM_INIT_AUTOMAKE([1.8 dist-bzip2 tar-ustar no-dist-gzip foreign])
 
 AC_CONFIG_MACRO_DIRS([m4])
@@ -263,8 +263,8 @@ compositor="no"
 ENABLE_COMPOSITOR=""
 
 AC_ARG_ENABLE([compositor],
-AS_HELP_STRING([--enable-compositor], [enable compositor in xfwm4 (default)])
-AS_HELP_STRING([--disable-compositor], [disable compositor in xfwm4]),
+AS_HELP_STRING([--enable-compositor], [enable compositor in moth-wm (default)])
+AS_HELP_STRING([--disable-compositor], [disable compositor in moth-wm]),
   [], [enable_compositor=yes])
 
 if test x"$enable_compositor" = x"yes"; then
@@ -295,8 +295,8 @@ dnl Check for debugging support
 XDT_FEATURE_DEBUG([xdt_debug_default])
 
 
-m4_define([xfwm4_revision], [ifelse(xdt_version_build, [], [unknown], [xdt_version_build])])
-REVISION=xfwm4_revision
+m4_define([moth_wm_revision], [ifelse(xdt_version_build, [], [unknown], [xdt_version_build])])
+REVISION=moth_wm_revision
 AC_DEFINE_UNQUOTED([REVISION], "$REVISION", [git id])
 AC_SUBST([REVISION])
 

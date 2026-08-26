@@ -1,4 +1,4 @@
-themedir = $(datadir)/themes/Moheli/xfwm4
+themedir = $(datadir)/moth-wm/themes/Moheli/moth-wm
 theme_DATA = 								\
 	README								\
 	themerc								\

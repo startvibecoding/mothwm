@@ -17,7 +17,7 @@
 
 
         oroborus - (c) 2001 Ken Lynch
-        xfwm4    - (c) 2002-2011 Olivier Fourdan
+        moth-wm    - (c) 2002-2011 Olivier Fourdan
 
  */
 
@@ -106,13 +106,13 @@ struct _ScreenInfo
     /* Theme pixmaps and other params, per screen */
     GdkRGBA title_colors[2];
     GdkRGBA title_shadow_colors[2];
-    xfwmPixmap buttons[BUTTON_COUNT][STATE_COUNT];
-    xfwmPixmap corners[CORNER_COUNT][2];
-    xfwmPixmap sides[SIDE_COUNT][2];
-    xfwmPixmap title[TITLE_COUNT][2];
-    xfwmPixmap top[TITLE_COUNT][2];
-    xfwmPixmap corners_stretch[CORNER_COUNT][2];
-    xfwmPixmap sides_stretch[SIDE_COUNT][2];
+    moth_wmPixmap buttons[BUTTON_COUNT][STATE_COUNT];
+    moth_wmPixmap corners[CORNER_COUNT][2];
+    moth_wmPixmap sides[SIDE_COUNT][2];
+    moth_wmPixmap title[TITLE_COUNT][2];
+    moth_wmPixmap top[TITLE_COUNT][2];
+    moth_wmPixmap corners_stretch[CORNER_COUNT][2];
+    moth_wmPixmap sides_stretch[SIDE_COUNT][2];
 
     /* Per screen graphic contexts */
     GC box_gc;
@@ -131,8 +131,8 @@ struct _ScreenInfo
     Visual *visual;
 
     GtkWidget *gtk_win;
-    xfwmWindow sidewalk[4];
-    Window xfwm4_win;
+    moth_wmWindow sidewalk[4];
+    Window moth_wm_win;
     Window xroot;
     Window shape_win;
 
@@ -157,13 +157,13 @@ struct _ScreenInfo
     gulong button_handler_id;
 
     /* xfconf */
-    XfconfChannel *xfwm4_channel;
+    XfconfChannel *moth_wm_channel;
 
     /* Shortcuts */
     XfceShortcutsProvider *shortcuts_provider;
 
     /* Per screen parameters */
-    XfwmParams *params;
+    MothWmParams *params;
 
     /* show desktop flag */
     gboolean show_desktop;
@@ -264,7 +264,7 @@ struct _ScreenInfo
     gboolean use_egl_backend;
     /* Decided when the screen is managed, cleared when EGL failed to start */
     gboolean gl_prefer_egl;
-    /* XFWM4_PAINT_STATS, counted per screen */
+    /* MOTH_WM_PAINT_STATS, counted per screen */
     guint paint_stats_painted;
     gint64 paint_stats_since;
     gboolean gl_render_failed;
@@ -311,7 +311,7 @@ unsigned int             myScreenUngrabPointer                  (ScreenInfo *,
 void                     myScreenGrabKeys                       (ScreenInfo *);
 void                     myScreenUngrabKeys                     (ScreenInfo *);
 gint                     myScreenGetKeyPressed                  (ScreenInfo *,
-                                                                 XfwmEventKey *);
+                                                                 MothWmEventKey *);
 int                      myScreenGetModifierPressed             (ScreenInfo *);
 Client                  *myScreenGetClientFromWindow            (ScreenInfo *,
                                                                  Window,

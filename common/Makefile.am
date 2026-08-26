@@ -1,20 +1,22 @@
 AM_CPPFLAGS = \
-	-I${top_srcdir}
+	-I$(top_srcdir)
 
 noinst_LTLIBRARIES = \
-	libxfwm-common.la
+	libmoth_wm-common.la
 
-libxfwm_common_la_SOURCES = \
-	xfwm-common.c \
-	xfwm-common.h
+libmoth_wm_common_la_SOURCES = \
+	moth_wm-common.c \
+	moth_wm-common.h
 
-libxfwm_common_la_CFLAGS = \
+libmoth_wm_common_la_CFLAGS = \
 	$(GTK_CFLAGS) \
+	$(LIBXFCONF_CFLAGS) \
 	$(PLATFORM_CFLAGS)
 
-libxfwm_common_la_LIBADD = \
-	$(GTK_LIBS)
+libmoth_wm_common_la_LIBADD = \
+	$(GTK_LIBS) \
+	$(LIBXFCONF_LIBS)
 
-libxfwm_common_la_LDFLAGS = \
+libmoth_wm_common_la_LDFLAGS = \
 	-no-undefined \
 	$(PLATFORM_LDFLAGS)

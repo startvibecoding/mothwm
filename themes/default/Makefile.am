@@ -1,4 +1,4 @@
-themedir = $(datadir)/themes/Default/xfwm4
+themedir = $(datadir)/moth-wm/themes/Default/moth-wm
 
 PNG_FILES = 								\
 	bottom-active.png						\

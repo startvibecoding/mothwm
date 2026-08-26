@@ -14,7 +14,7 @@
         along with this program; if not, write to the Free Software
         Foundation, Inc., Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
 
-        xfwm4 - (c) 2002-2011 Olivier Fourdan
+        moth-wm - (c) 2002-2011 Olivier Fourdan
 
         OpenGL rendering backend for the compositor.
 
@@ -78,7 +78,7 @@ typedef struct
     gint depth;
     GLXFBConfig fbconfig;
     gboolean usable;
-} XfwmGLDepth;
+} MothWmGLDepth;
 
 /*
  * How a finished frame reaches the screen. SWAP paints only the damage and
@@ -100,7 +100,7 @@ typedef enum
     GL_PRESENT_COPY,
     GL_PRESENT_FBO,
     GL_PRESENT_SCENE
-} XfwmGLPresentMode;
+} MothWmGLPresentMode;
 
 /* More rectangles than this are presented as their bounding box instead */
 #define GL_MAX_PRESENT_RECTS    32
@@ -117,10 +117,10 @@ static const EGLint preserved_image[] = {
     EGL_NONE
 };
 
-/* Timer queries in flight for XFWM4_GL_PROFILE, enough to never wait on one */
+/* Timer queries in flight for MOTH_WM_GL_PROFILE, enough to never wait on one */
 #define GL_PROF_QUERIES         4
 
-/* Buffer age histogram buckets for XFWM4_GL_PROFILE, the last collects the rest */
+/* Buffer age histogram buckets for MOTH_WM_GL_PROFILE, the last collects the rest */
 #define GL_PROF_AGE_BUCKETS     12
 
 typedef struct
@@ -140,14 +140,14 @@ typedef struct
     GLenum tex_type;
     GLenum tex_target;
 
-    XfwmGLDepth depths[GL_MAX_DEPTHS];
+    MothWmGLDepth depths[GL_MAX_DEPTHS];
     guint n_depths;
 
     gboolean has_buffer_age;
-    XfwmGLPresentMode present_mode;
+    MothWmGLPresentMode present_mode;
 
     /*
-     * XFWM4_GL_FENCE=off: do not fence the frame. The repaint loop waits for
+     * MOTH_WM_GL_FENCE=off: do not fence the frame. The repaint loop waits for
      * the fence of the last frame before starting the next, and while it is
      * unsignalled it retries on a 1 ms timer, so a frame the GPU is slow to
      * finish costs a burst of wakeups that each ask the driver again.
@@ -155,7 +155,7 @@ typedef struct
     gboolean use_fence;
 
     /*
-     * XFWM4_GL_NOPAINT=1: a diagnostic. Everything a frame does except putting
+     * MOTH_WM_GL_NOPAINT=1: a diagnostic. Everything a frame does except putting
      * pixels anywhere: the damage is fetched, the regions are worked out, the
      * textures are bound and the frame is presented, but no quad is drawn. The
      * screen is garbage, so this is for measuring only. What the application
@@ -165,7 +165,7 @@ typedef struct
     gboolean no_paint;
 
     /*
-     * XFWM4_GL_PIXMAP_WAIT=off: do not read a pixel back from a window's pixmap
+     * MOTH_WM_GL_PIXMAP_WAIT=off: do not read a pixel back from a window's pixmap
      * after binding it. That read is a blocking round trip for every window that
      * appears and it costs about 2% on a workload of menus opening and closing.
      * It is on by default because the comment on wait_for_pixmap() records a
@@ -177,7 +177,7 @@ typedef struct
     gboolean wait_new_pixmap;
 
     /*
-     * XFWM4_GL_BACKEND=egl: the same renderer on an EGL context instead of a
+     * MOTH_WM_GL_BACKEND=egl: the same renderer on an EGL context instead of a
      * GLX one. Windows are sampled through EGL images rather than
      * GLX_EXT_texture_from_pixmap, and frames are presented with
      * eglSwapBuffersWithDamage, which passes the damage to the driver and
@@ -194,7 +194,7 @@ typedef struct
                                         EGLint *, EGLint);
     gpointer root_egl_image;
 
-    /* XFWM4_GL_STATS: paints a second and pixels presented, printed every 5 s */
+    /* MOTH_WM_GL_STATS: paints a second and pixels presented, printed every 5 s */
     gboolean stats;
     guint stat_frames;
     gdouble stat_pixels;
@@ -211,7 +211,7 @@ typedef struct
     gint64 stat_since;
 
     /*
-     * XFWM4_GL_PROFILE: where the processor time of a paint goes, printed
+     * MOTH_WM_GL_PROFILE: where the processor time of a paint goes, printed
      * every 5 s. Measured on this thread's own clock, not the wall clock, so
      * the driver's command submission thread cannot be counted as ours; the
      * wall clock figure is kept alongside so the difference is visible.
@@ -287,7 +287,7 @@ typedef struct
      */
     gboolean retry_paint;
     guint bind_failures;
-} XfwmGLData;
+} MothWmGLData;
 
 static const gchar *vertex_source =
     "varying vec2 uv;\n"
@@ -566,7 +566,7 @@ window_opaque_region (CWindow *cw)
  * fact and a change of one says nothing about the other.
  */
 static void
-xfwmGLInvalidateOpaqueRegion (CWindow *cw)
+moth_wmGLInvalidateOpaqueRegion (CWindow *cw)
 {
     g_return_if_fail (cw != NULL);
 
@@ -578,7 +578,7 @@ xfwmGLInvalidateOpaqueRegion (CWindow *cw)
 }
 
 void
-xfwmGLInvalidateWindowRegions (CWindow *cw)
+moth_wmGLInvalidateWindowRegions (CWindow *cw)
 {
     g_return_if_fail (cw != NULL);
 
@@ -592,7 +592,7 @@ xfwmGLInvalidateWindowRegions (CWindow *cw)
         cairo_region_destroy (cw->gl_paint_clip);
         cw->gl_paint_clip = NULL;
     }
-    xfwmGLInvalidateOpaqueRegion (cw);
+    moth_wmGLInvalidateOpaqueRegion (cw);
 }
 
 /*
@@ -600,7 +600,7 @@ xfwmGLInvalidateWindowRegions (CWindow *cw)
  * regions are shifted rather than thrown away and asked for again.
  */
 void
-xfwmGLTranslateWindowRegions (CWindow *cw, gint dx, gint dy)
+moth_wmGLTranslateWindowRegions (CWindow *cw, gint dx, gint dy)
 {
     g_return_if_fail (cw != NULL);
 
@@ -624,14 +624,14 @@ xfwmGLTranslateWindowRegions (CWindow *cw, gint dx, gint dy)
  * loop can build the region from them without reading the property again.
  */
 void
-xfwmGLSetOpaqueRects (CWindow *cw, XRectangle *rects, gint nrects)
+moth_wmGLSetOpaqueRects (CWindow *cw, XRectangle *rects, gint nrects)
 {
     g_return_if_fail (cw != NULL);
 
     g_free (cw->gl_opaque_rects);
     cw->gl_opaque_rects = NULL;
     cw->gl_n_opaque_rects = 0;
-    xfwmGLInvalidateOpaqueRegion (cw);
+    moth_wmGLInvalidateOpaqueRegion (cw);
 
     /* Nothing reads a copy of these unless the GL renderer is the one drawing */
     if (cw->screen_info->gl_data == NULL)
@@ -658,10 +658,10 @@ set_tex_params (GLenum target, GLint filter)
 static gboolean build_shadow_profile (ScreenInfo *screen_info);
 static gdouble thread_cpu_ms (void);
 
-static XfwmGLData *
+static MothWmGLData *
 gl_data (ScreenInfo *screen_info)
 {
-    return (XfwmGLData *) screen_info->gl_data;
+    return (MothWmGLData *) screen_info->gl_data;
 }
 
 /*
@@ -673,7 +673,7 @@ gl_data (ScreenInfo *screen_info)
 static gboolean
 gl_context_is_current (ScreenInfo *screen_info)
 {
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
 
     if (data != NULL && screen_info->use_egl_backend)
     {
@@ -852,7 +852,7 @@ find_fbconfig (ScreenInfo *screen_info, gint depth, GLenum want_target,
 static void
 set_swap_interval_gl (ScreenInfo *screen_info)
 {
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
     gint interval;
 
     interval = wanted_swap_interval (screen_info);
@@ -899,11 +899,11 @@ set_swap_interval_gl (ScreenInfo *screen_info)
  * The config for a depth, looked up once and remembered, including the answer
  * that there is none.
  */
-static XfwmGLDepth *
+static MothWmGLDepth *
 depth_config (ScreenInfo *screen_info, gint depth)
 {
-    XfwmGLData *data = gl_data (screen_info);
-    XfwmGLDepth *entry;
+    MothWmGLData *data = gl_data (screen_info);
+    MothWmGLDepth *entry;
     guint i;
 
     for (i = 0; i < data->n_depths; i++)
@@ -935,7 +935,7 @@ depth_config (ScreenInfo *screen_info, gint depth)
 static gboolean
 depth_is_usable (ScreenInfo *screen_info, gint depth)
 {
-    XfwmGLDepth *dc = depth_config (screen_info, depth);
+    MothWmGLDepth *dc = depth_config (screen_info, depth);
 
     return (dc != NULL && dc->usable);
 }
@@ -971,7 +971,7 @@ renderer_needs_2d_target (const char *renderer)
 static gboolean
 pick_texture_target (ScreenInfo *screen_info)
 {
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
     gboolean prefer_2d;
     guint i;
 
@@ -1041,7 +1041,7 @@ static guint egl_display_users = 0;
 
 /* Unbind and drop the surface; the context and everything in it stay */
 static void
-egl_release_surface (XfwmGLData *data)
+egl_release_surface (MothWmGLData *data)
 {
     /*
      * Only if it is ours. Every screen of the display shares the EGLDisplay,
@@ -1066,7 +1066,7 @@ egl_release_surface (XfwmGLData *data)
 static gboolean
 egl_attach_output_surface (ScreenInfo *screen_info)
 {
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
 
     data->egl_surface =
         eglCreateWindowSurface (data->egl_display, data->egl_config,
@@ -1085,7 +1085,7 @@ egl_attach_output_surface (ScreenInfo *screen_info)
 static void
 egl_screen_finish (ScreenInfo *screen_info)
 {
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
 
     if (data->egl_display == EGL_NO_DISPLAY)
     {
@@ -1115,7 +1115,7 @@ egl_screen_finish (ScreenInfo *screen_info)
 static gboolean
 egl_screen_init (ScreenInfo *screen_info)
 {
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
     Display *dpy = myScreenGetXDisplay (screen_info);
     XWindowAttributes attr;
     /* Deep visuals sort last, so the list must hold everything offered */
@@ -1238,9 +1238,9 @@ failed:
 }
 
 gboolean
-xfwmGLScreenInit (ScreenInfo *screen_info)
+moth_wmGLScreenInit (ScreenInfo *screen_info)
 {
-    XfwmGLData *data;
+    MothWmGLData *data;
     Display *dpy;
     gboolean no_ext;
 
@@ -1261,7 +1261,7 @@ xfwmGLScreenInit (ScreenInfo *screen_info)
         return FALSE;
     }
 
-    data = g_new0 (XfwmGLData, 1);
+    data = g_new0 (MothWmGLData, 1);
     screen_info->gl_data = data;
 
     /*
@@ -1278,7 +1278,7 @@ xfwmGLScreenInit (ScreenInfo *screen_info)
             /* setup_gl() made no GLX context in this mode, so EGL or nothing */
             if (screen_info->glx_context == None)
             {
-                xfwmGLScreenFinish (screen_info);
+                moth_wmGLScreenFinish (screen_info);
                 return FALSE;
             }
             /*
@@ -1295,7 +1295,7 @@ xfwmGLScreenInit (ScreenInfo *screen_info)
                                   "GLX_EXT_texture_from_pixmap"))
     {
         g_warning ("GLX_EXT_texture_from_pixmap is missing, GL compositing disabled.");
-        xfwmGLScreenFinish (screen_info);
+        moth_wmGLScreenFinish (screen_info);
         return FALSE;
     }
 
@@ -1303,7 +1303,7 @@ xfwmGLScreenInit (ScreenInfo *screen_info)
     if (epoxy_gl_version () < 20)
     {
         g_warning ("OpenGL 2.0 is required for GL compositing, disabled.");
-        xfwmGLScreenFinish (screen_info);
+        moth_wmGLScreenFinish (screen_info);
         return FALSE;
     }
 
@@ -1311,7 +1311,7 @@ xfwmGLScreenInit (ScreenInfo *screen_info)
         !epoxy_has_gl_extension ("GL_EXT_framebuffer_object"))
     {
         g_warning ("Frame buffer objects are missing, GL compositing disabled.");
-        xfwmGLScreenFinish (screen_info);
+        moth_wmGLScreenFinish (screen_info);
         return FALSE;
     }
 
@@ -1328,14 +1328,14 @@ xfwmGLScreenInit (ScreenInfo *screen_info)
         if (data->program_win == 0)
         {
             g_warning ("The window shader does not compile, GL compositing disabled.");
-            xfwmGLScreenFinish (screen_info);
+            moth_wmGLScreenFinish (screen_info);
             return FALSE;
         }
     }
     else if (!pick_texture_target (screen_info))
     {
         g_warning ("No GLX config to bind windows as textures, GL compositing disabled.");
-        xfwmGLScreenFinish (screen_info);
+        moth_wmGLScreenFinish (screen_info);
 
         return FALSE;
     }
@@ -1367,7 +1367,7 @@ xfwmGLScreenInit (ScreenInfo *screen_info)
         data->program_2d = link_program (fragment_source_2d);
         if (data->program_2d == 0)
         {
-            xfwmGLScreenFinish (screen_info);
+            moth_wmGLScreenFinish (screen_info);
             return FALSE;
         }
         data->u_opacity_2d = glGetUniformLocation (data->program_2d, "opacity");
@@ -1408,7 +1408,7 @@ xfwmGLScreenInit (ScreenInfo *screen_info)
     }
 
     /*
-     * XFWM4_GL_NO_EXT=1: behave as though the driver offered neither
+     * MOTH_WM_GL_NO_EXT=1: behave as though the driver offered neither
      * GLX_EXT_buffer_age nor GLX_MESA_copy_sub_buffer, which is the worst case
      * a GL compositor can be handed. Without the age the swap cannot know what
      * the buffer it was given still holds, so every frame paints the whole
@@ -1416,7 +1416,7 @@ xfwmGLScreenInit (ScreenInfo *screen_info)
      * It exists to price that case on hardware that does not have it, which is
      * the only way to guess at what a driver like the NVIDIA one would do.
      */
-    no_ext = (g_getenv ("XFWM4_GL_NO_EXT") != NULL);
+    no_ext = (g_getenv ("MOTH_WM_GL_NO_EXT") != NULL);
     if (no_ext)
     {
         data->has_buffer_age = FALSE;
@@ -1429,7 +1429,7 @@ xfwmGLScreenInit (ScreenInfo *screen_info)
      * whole-screen swap is a page flip the display engine performs for
      * nothing, while a partial copy is real work the GPU has to do in the
      * middle of the application's. The other modes stay available through
-     * XFWM4_GL_PRESENT for drivers that behave differently.
+     * MOTH_WM_GL_PRESENT for drivers that behave differently.
      */
     data->present_mode = GL_PRESENT_SWAP;
     /*
@@ -1445,14 +1445,14 @@ xfwmGLScreenInit (ScreenInfo *screen_info)
      * costs more than compositing it again. Kept for drivers where partial
      * repaint is dearer than that, which is what the mode exists to price.
      */
-    if (g_strcmp0 (g_getenv ("XFWM4_GL_PRESENT"), "scene") == 0)
+    if (g_strcmp0 (g_getenv ("MOTH_WM_GL_PRESENT"), "scene") == 0)
     {
         data->present_mode = GL_PRESENT_SCENE;
         g_info ("GL presentation mode: scene buffer");
     }
     else if (!screen_info->use_egl_backend)
     {
-        const gchar *mode = g_getenv ("XFWM4_GL_PRESENT");
+        const gchar *mode = g_getenv ("MOTH_WM_GL_PRESENT");
         gboolean has_copy_sub_buffer = !no_ext &&
             epoxy_has_glx_extension (dpy, screen_info->screen,
                                      "GLX_MESA_copy_sub_buffer");
@@ -1494,7 +1494,7 @@ xfwmGLScreenInit (ScreenInfo *screen_info)
         {
             if (!has_copy_sub_buffer)
             {
-                g_warning ("XFWM4_GL_PRESENT=%s wanted but "
+                g_warning ("MOTH_WM_GL_PRESENT=%s wanted but "
                            "GLX_MESA_copy_sub_buffer is missing, swapping.", mode);
             }
             else if (g_strcmp0 (mode, "copy") == 0)
@@ -1508,7 +1508,7 @@ xfwmGLScreenInit (ScreenInfo *screen_info)
         }
         else if (g_strcmp0 (mode, "swap") != 0)
         {
-            g_warning ("Unknown XFWM4_GL_PRESENT=%s, swapping.", mode);
+            g_warning ("Unknown MOTH_WM_GL_PRESENT=%s, swapping.", mode);
         }
         g_info ("GL presentation mode: %s",
                 data->present_mode == GL_PRESENT_SWAP ? "swap" :
@@ -1516,21 +1516,21 @@ xfwmGLScreenInit (ScreenInfo *screen_info)
                 "fbo");
     }
     data->wait_new_pixmap =
-        (g_strcmp0 (g_getenv ("XFWM4_GL_PIXMAP_WAIT"), "off") != 0);
-    data->no_paint = (g_getenv ("XFWM4_GL_NOPAINT") != NULL);
+        (g_strcmp0 (g_getenv ("MOTH_WM_GL_PIXMAP_WAIT"), "off") != 0);
+    data->no_paint = (g_getenv ("MOTH_WM_GL_NOPAINT") != NULL);
     if (data->no_paint)
     {
-        g_warning ("XFWM4_GL_NOPAINT is set: nothing will be drawn, the screen "
+        g_warning ("MOTH_WM_GL_NOPAINT is set: nothing will be drawn, the screen "
                    "will be garbage. This is a measurement mode.");
     }
     data->use_fence =
-        (g_strcmp0 (g_getenv ("XFWM4_GL_FENCE"), "off") != 0);
+        (g_strcmp0 (g_getenv ("MOTH_WM_GL_FENCE"), "off") != 0);
     if (!data->use_fence)
     {
         g_info ("GL frames are not fenced, the repaint loop will not wait");
     }
-    data->stats = (g_getenv ("XFWM4_GL_STATS") != NULL);
-    data->profile = (g_getenv ("XFWM4_GL_PROFILE") != NULL);
+    data->stats = (g_getenv ("MOTH_WM_GL_STATS") != NULL);
+    data->profile = (g_getenv ("MOTH_WM_GL_PROFILE") != NULL);
     /* Timer queries arrived after the GL 2.0 this renderer asks for */
     data->prof_gpu = data->profile &&
                      (epoxy_gl_version () >= 33 ||
@@ -1563,7 +1563,7 @@ xfwmGLScreenInit (ScreenInfo *screen_info)
 static void
 free_root_texture (ScreenInfo *screen_info)
 {
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
     DisplayInfo *display_info = screen_info->display_info;
     Display *dpy = myScreenGetXDisplay (screen_info);
 
@@ -1584,7 +1584,7 @@ free_root_texture (ScreenInfo *screen_info)
         myDisplayErrorTrapPush (display_info);
         if ((data->root_texture != 0) && gl_context_is_current (screen_info))
         {
-            /* Releasing acts on the bound texture, see xfwmGLFreeWindowData() */
+            /* Releasing acts on the bound texture, see moth_wmGLFreeWindowData() */
             glBindTexture (data->root_tex_type, data->root_texture);
             glXReleaseTexImageEXT (dpy, data->root_glx_pixmap, GLX_FRONT_EXT);
             glBindTexture (data->root_tex_type, 0);
@@ -1616,9 +1616,9 @@ free_root_texture (ScreenInfo *screen_info)
  * taken again, the same way a window says it with cw->gl_content_dirty.
  */
 gboolean
-xfwmGLDamageRootPixmap (ScreenInfo *screen_info, Drawable drawable)
+moth_wmGLDamageRootPixmap (ScreenInfo *screen_info, Drawable drawable)
 {
-    XfwmGLData *data;
+    MothWmGLData *data;
 
     g_return_val_if_fail (screen_info != NULL, FALSE);
 
@@ -1641,9 +1641,9 @@ xfwmGLDamageRootPixmap (ScreenInfo *screen_info, Drawable drawable)
  * dirty spot on it shows in many places.
  */
 gboolean
-xfwmGLRootPixmapCoversScreen (ScreenInfo *screen_info)
+moth_wmGLRootPixmapCoversScreen (ScreenInfo *screen_info)
 {
-    XfwmGLData *data;
+    MothWmGLData *data;
 
     g_return_val_if_fail (screen_info != NULL, FALSE);
 
@@ -1655,7 +1655,7 @@ xfwmGLRootPixmapCoversScreen (ScreenInfo *screen_info)
 }
 
 void
-xfwmGLInvalidateRootTexture (ScreenInfo *screen_info)
+moth_wmGLInvalidateRootTexture (ScreenInfo *screen_info)
 {
     g_return_if_fail (screen_info != NULL);
 
@@ -1666,7 +1666,7 @@ xfwmGLInvalidateRootTexture (ScreenInfo *screen_info)
 static void
 free_fbo (ScreenInfo *screen_info)
 {
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
 
     if (data->fbo != 0)
     {
@@ -1692,7 +1692,7 @@ free_fbo (ScreenInfo *screen_info)
 static void
 free_cursor_texture (ScreenInfo *screen_info)
 {
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
 
     if (data->cursor_texture != 0)
     {
@@ -1703,9 +1703,9 @@ free_cursor_texture (ScreenInfo *screen_info)
 }
 
 void
-xfwmGLScreenFinish (ScreenInfo *screen_info)
+moth_wmGLScreenFinish (ScreenInfo *screen_info)
 {
-    XfwmGLData *data;
+    MothWmGLData *data;
     guint i;
 
     g_return_if_fail (screen_info != NULL);
@@ -1768,9 +1768,9 @@ xfwmGLScreenFinish (ScreenInfo *screen_info)
 }
 
 const gchar *
-xfwmGLGetRendererName (ScreenInfo *screen_info)
+moth_wmGLGetRendererName (ScreenInfo *screen_info)
 {
-    XfwmGLData *data;
+    MothWmGLData *data;
 
     g_return_val_if_fail (screen_info != NULL, NULL);
 
@@ -1784,9 +1784,9 @@ xfwmGLGetRendererName (ScreenInfo *screen_info)
  * buffer of a brand new drawable holds nothing, so the next frame is whole.
  */
 void
-xfwmGLScreenReattached (ScreenInfo *screen_info)
+moth_wmGLScreenReattached (ScreenInfo *screen_info)
 {
-    XfwmGLData *data;
+    MothWmGLData *data;
 
     g_return_if_fail (screen_info != NULL);
     TRACE ("entering");
@@ -1816,7 +1816,7 @@ xfwmGLScreenReattached (ScreenInfo *screen_info)
     /*
      * The screen size or the desktop background may have changed while we were
      * away, so the background is bound again on the next frame. A size change
-     * never reached xfwmGLScreenSizeChanged() while we were suspended, so a
+     * never reached moth_wmGLScreenSizeChanged() while we were suspended, so a
      * frame buffer that was too big for the driver may fit the screen now.
      */
     data->fbo_failed = FALSE;
@@ -1832,9 +1832,9 @@ xfwmGLScreenReattached (ScreenInfo *screen_info)
  * detach_glx_window() on the compositor side.
  */
 void
-xfwmGLScreenDetached (ScreenInfo *screen_info)
+moth_wmGLScreenDetached (ScreenInfo *screen_info)
 {
-    XfwmGLData *data;
+    MothWmGLData *data;
 
     g_return_if_fail (screen_info != NULL);
     TRACE ("entering");
@@ -1849,7 +1849,7 @@ xfwmGLScreenDetached (ScreenInfo *screen_info)
 }
 
 void
-xfwmGLScreenSizeChanged (ScreenInfo *screen_info)
+moth_wmGLScreenSizeChanged (ScreenInfo *screen_info)
 {
     g_return_if_fail (screen_info != NULL);
 
@@ -1867,7 +1867,7 @@ xfwmGLScreenSizeChanged (ScreenInfo *screen_info)
 }
 
 void
-xfwmGLFreeWindowData (CWindow *cw)
+moth_wmGLFreeWindowData (CWindow *cw)
 {
     ScreenInfo *screen_info;
     Display *dpy;
@@ -1925,7 +1925,7 @@ xfwmGLFreeWindowData (CWindow *cw)
 }
 
 void
-xfwmGLFreeWindowShadow (CWindow *cw)
+moth_wmGLFreeWindowShadow (CWindow *cw)
 {
     g_return_if_fail (cw != NULL);
 
@@ -1946,10 +1946,10 @@ xfwmGLFreeWindowShadow (CWindow *cw)
 }
 
 void
-xfwmGLUpdateWindowShadow (CWindow *cw, gdouble opacity, gint width, gint height)
+moth_wmGLUpdateWindowShadow (CWindow *cw, gdouble opacity, gint width, gint height)
 {
     ScreenInfo *screen_info;
-    XfwmGLData *data;
+    MothWmGLData *data;
     XImage *image;
     gint gaussian_size, shadow_width = 0, shadow_height = 0;
 
@@ -1964,7 +1964,7 @@ xfwmGLUpdateWindowShadow (CWindow *cw, gdouble opacity, gint width, gint height)
         return;
     }
 
-    xfwmGLFreeWindowShadow (cw);
+    moth_wmGLFreeWindowShadow (cw);
 
     gaussian_size = screen_info->gaussianMap->size;
     shadow_size (screen_info, width, height, &shadow_width, &shadow_height);
@@ -2016,7 +2016,7 @@ xfwmGLUpdateWindowShadow (CWindow *cw, gdouble opacity, gint width, gint height)
 static gboolean
 build_shadow_profile (ScreenInfo *screen_info)
 {
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
     XImage *image;
     guchar *profile;
     guchar peak;
@@ -2102,7 +2102,7 @@ build_shadow_profile (ScreenInfo *screen_info)
  * XRender instead, which can draw any of them.
  */
 static void
-give_up_on_depth (XfwmGLData *data, gint depth)
+give_up_on_depth (MothWmGLData *data, gint depth)
 {
     if (!data->give_up)
     {
@@ -2155,10 +2155,10 @@ static gboolean
 bind_window_texture (CWindow *cw)
 {
     ScreenInfo *screen_info = cw->screen_info;
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
     DisplayInfo *display_info = screen_info->display_info;
     Display *dpy = myScreenGetXDisplay (screen_info);
-    XfwmGLDepth *dc;
+    MothWmGLDepth *dc;
     gboolean new_pixmap = FALSE;
 
     if (ensure_name_window_pixmap (cw) == None)
@@ -2220,7 +2220,7 @@ bind_window_texture (CWindow *cw)
                  * one pixmap, for want of video memory for instance. Those go
                  * away, so the frame is dropped and painted again rather than
                  * handing the screen to XRender for the rest of the session.
-                 * See xfwmGLPaintAll().
+                 * See moth_wmGLPaintAll().
                  */
                 data->retry_paint = TRUE;
 
@@ -2252,7 +2252,7 @@ bind_window_texture (CWindow *cw)
      * highlights on Mesa was. Targeting again is cheap and only happens for
      * windows that drew. The ordering against the server that the shared
      * storage does not give is one eglWaitNative() per frame, in
-     * xfwmGLPaintAll(). A GLX texture guarantees fresh content only across a
+     * moth_wmGLPaintAll(). A GLX texture guarantees fresh content only across a
      * release and re-bind, so that pair runs on the same condition. A window
      * repainted merely because a neighbour changed does neither, and keeps
      * what it held at the last bind.
@@ -2307,7 +2307,7 @@ bind_window_texture (CWindow *cw)
  * Texture coordinates run downwards with the screen, which is how a pixmap is
  * laid out. GLX_Y_INVERTED_EXT is not consulted: every driver we can test on
  * answers "do not care" for it, so honouring it would only ever be guesswork,
- * and upstream xfwm4 leaves it alone for the same reason.
+ * and upstream moth-wm leaves it alone for the same reason.
  */
 static void
 draw_quad (ScreenInfo *screen_info, GLenum tex_type,
@@ -2315,7 +2315,7 @@ draw_quad (ScreenInfo *screen_info, GLenum tex_type,
            gint dx, gint dy, gint width, gint height,
            cairo_region_t *clip)
 {
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
     gint nrects, i;
 
     if (width <= 0 || height <= 0 || tex_width <= 0 || tex_height <= 0)
@@ -2408,7 +2408,7 @@ draw_window_part (CWindow *cw, gint sx, gint sy, gint dx, gint dy,
                   gint width, gint height, cairo_region_t *clip)
 {
     ScreenInfo *screen_info = cw->screen_info;
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
     gint tex_width, tex_height;
 
     get_window_pixmap_size (cw, &tex_width, &tex_height);
@@ -2427,7 +2427,7 @@ static gboolean
 paint_window_gl (CWindow *cw, gboolean solid_part, cairo_region_t *clip)
 {
     ScreenInfo *screen_info = cw->screen_info;
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
     gfloat opacity;
 
     if (!bind_window_texture (cw))
@@ -2508,7 +2508,7 @@ static void
 paint_shadow_gl (CWindow *cw, cairo_region_t *clip)
 {
     ScreenInfo *screen_info = cw->screen_info;
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
 
     if (cw->shadow_width <= 0 || cairo_region_is_empty (clip))
     {
@@ -2547,10 +2547,10 @@ paint_shadow_gl (CWindow *cw, cairo_region_t *clip)
 static gboolean
 bind_root_texture (ScreenInfo *screen_info)
 {
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
     DisplayInfo *display_info = screen_info->display_info;
     Display *dpy = myScreenGetXDisplay (screen_info);
-    XfwmGLDepth *dc;
+    MothWmGLDepth *dc;
     GLXFBConfig fbconfig;
     GLenum target;
     Pixmap pixmap;
@@ -2582,7 +2582,7 @@ bind_root_texture (ScreenInfo *screen_info)
             }
             else if (data->root_egl_image != NULL)
             {
-                /* Ordered by the per-frame eglWaitNative() in xfwmGLPaintAll() */
+                /* Ordered by the per-frame eglWaitNative() in moth_wmGLPaintAll() */
                 glEGLImageTargetTexture2DOES (GL_TEXTURE_2D,
                                               data->root_egl_image);
                 data->root_dirty = FALSE;
@@ -2733,7 +2733,7 @@ bind_root_texture (ScreenInfo *screen_info)
     }
     if (screen_info->use_egl_backend)
     {
-        /* Ordered by the per-frame eglWaitNative() in xfwmGLPaintAll() */
+        /* Ordered by the per-frame eglWaitNative() in moth_wmGLPaintAll() */
         glEGLImageTargetTexture2DOES (GL_TEXTURE_2D, data->root_egl_image);
     }
     else
@@ -2743,7 +2743,7 @@ bind_root_texture (ScreenInfo *screen_info)
     /* The background is handed out the same way a window is, see the note there */
     wait_for_pixmap (display_info, pixmap);
 
-    /* Watch for a desktop that repaints in place, see xfwmGLDamageRootPixmap() */
+    /* Watch for a desktop that repaints in place, see moth_wmGLDamageRootPixmap() */
     data->root_pixmap = pixmap;
     data->root_dirty = FALSE;
     myDisplayErrorTrapPush (display_info);
@@ -2759,7 +2759,7 @@ bind_root_texture (ScreenInfo *screen_info)
 static void
 paint_root_gl (ScreenInfo *screen_info, cairo_region_t *clip)
 {
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
 
     if (cairo_region_is_empty (clip))
     {
@@ -2826,7 +2826,7 @@ paint_root_gl (ScreenInfo *screen_info, cairo_region_t *clip)
 static void
 paint_cursor_gl (ScreenInfo *screen_info)
 {
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
     cairo_rectangle_int_t rect;
     cairo_region_t *clip;
 
@@ -2907,7 +2907,7 @@ paint_cursor_gl (ScreenInfo *screen_info)
 static gboolean
 bind_zoom_fbo (ScreenInfo *screen_info)
 {
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
 
     /* Asking again every frame would build and drop a screen sized texture */
     if (data->fbo_failed)
@@ -2957,7 +2957,7 @@ bind_zoom_fbo (ScreenInfo *screen_info)
 static void
 draw_zoomed_scene (ScreenInfo *screen_info)
 {
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
     gdouble zoom, x_offset, y_offset;
     GLenum filter;
 
@@ -3048,7 +3048,7 @@ screen_region (ScreenInfo *screen_info)
 static cairo_region_t *
 get_paint_region (ScreenInfo *screen_info, cairo_region_t *damage)
 {
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
     Display *dpy = myScreenGetXDisplay (screen_info);
     cairo_region_t *region;
     guint age = 0;
@@ -3152,7 +3152,7 @@ get_paint_region (ScreenInfo *screen_info, cairo_region_t *damage)
 static void
 record_damage (ScreenInfo *screen_info, cairo_region_t *damage)
 {
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
 
     if (data->damage_history[data->damage_index] != NULL)
     {
@@ -3172,7 +3172,7 @@ static void
 egl_swap (ScreenInfo *screen_info, cairo_region_t *frame_damage,
           gboolean whole)
 {
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
     EGLint rects[4 * GL_MAX_PRESENT_RECTS];
     gint i, nrects;
 
@@ -3224,9 +3224,9 @@ egl_swap (ScreenInfo *screen_info, cairo_region_t *frame_damage,
  * Answering clears it.
  */
 gboolean
-xfwmGLTakeRetryPaint (ScreenInfo *screen_info)
+moth_wmGLTakeRetryPaint (ScreenInfo *screen_info)
 {
-    XfwmGLData *data;
+    MothWmGLData *data;
 
     g_return_val_if_fail (screen_info != NULL, FALSE);
 
@@ -3241,7 +3241,7 @@ xfwmGLTakeRetryPaint (ScreenInfo *screen_info)
 }
 
 /*
- * This thread's own processor time, in milliseconds. Only for XFWM4_GL_PROFILE:
+ * This thread's own processor time, in milliseconds. Only for MOTH_WM_GL_PROFILE:
  * the driver runs a submission thread of its own, and the process wide clock
  * cannot tell its work from ours.
  */
@@ -3270,10 +3270,10 @@ thread_cpu_ms (void)
 
 /*
  * Start timing the graphics card on this frame, and collect whatever earlier
- * frames have finished. Only for XFWM4_GL_PROFILE.
+ * frames have finished. Only for MOTH_WM_GL_PROFILE.
  */
 static void
-prof_gpu_begin (XfwmGLData *data)
+prof_gpu_begin (MothWmGLData *data)
 {
     guint i;
 
@@ -3320,7 +3320,7 @@ prof_gpu_begin (XfwmGLData *data)
 }
 
 static void
-prof_gpu_end (XfwmGLData *data)
+prof_gpu_end (MothWmGLData *data)
 {
     if (data->prof_query_active >= 0)
     {
@@ -3331,9 +3331,9 @@ prof_gpu_end (XfwmGLData *data)
 }
 
 void
-xfwmGLNoteFenceWait (ScreenInfo *screen_info)
+moth_wmGLNoteFenceWait (ScreenInfo *screen_info)
 {
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
 
     if (data != NULL && data->profile)
     {
@@ -3342,7 +3342,7 @@ xfwmGLNoteFenceWait (ScreenInfo *screen_info)
 }
 
 /*
- * XFWM4_GL_STATS and XFWM4_GL_PROFILE: count this paint, and every 5 seconds
+ * MOTH_WM_GL_STATS and MOTH_WM_GL_PROFILE: count this paint, and every 5 seconds
  * print what the counters say and start them over. Kept out of the paint
  * function, which only calls it when the stats were asked for.
  */
@@ -3350,7 +3350,7 @@ static void
 stats_note_paint (ScreenInfo *screen_info, cairo_region_t *present_region,
                   gint64 prof_wall)
 {
-    XfwmGLData *data = gl_data (screen_info);
+    MothWmGLData *data = gl_data (screen_info);
     gint64 t = g_get_monotonic_time ();
 
     if (data->profile)
@@ -3463,11 +3463,11 @@ stats_note_paint (ScreenInfo *screen_info, cairo_region_t *present_region,
 }
 
 gboolean
-xfwmGLPaintAll (ScreenInfo *screen_info, XserverRegion damage)
+moth_wmGLPaintAll (ScreenInfo *screen_info, XserverRegion damage)
 {
     gdouble prof_mark = 0.0;
     gint64 prof_wall = 0;
-    XfwmGLData *data;
+    MothWmGLData *data;
     DisplayInfo *display_info;
     Display *dpy;
     cairo_region_t *frame_damage;

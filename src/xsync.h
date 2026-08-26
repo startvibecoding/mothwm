@@ -17,7 +17,7 @@
 
 
         oroborus - (c) 2001 Ken Lynch
-        xfwm4    - (c) 2002-2014 Olivier Fourdan
+        moth-wm    - (c) 2002-2014 Olivier Fourdan
 
  */
 

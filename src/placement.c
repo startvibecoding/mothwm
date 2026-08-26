@@ -16,7 +16,7 @@
         MA 02110-1301, USA.
 
 
-        xfwm4    - (c) 2002-2022 Olivier Fourdan
+        moth-wm    - (c) 2002-2022 Olivier Fourdan
 
  */
 
@@ -29,7 +29,7 @@
 #include <glib.h>
 #include <libxfce4util/libxfce4util.h>
 
-#include <common/xfwm-common.h>
+#include <common/moth_wm-common.h>
 
 #include "screen.h"
 #include "misc.h"
@@ -40,7 +40,7 @@
 #include "frame.h"
 #include "netwm.h"
 
-#define USE_CLIENT_STRUTS(c) (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_VISIBLE) && \
+#define USE_CLIENT_STRUTS(c) (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_VISIBLE) && \
                               FLAG_TEST (c->flags, CLIENT_FLAG_HAS_STRUT))
 
 /* Compute rectangle overlap area */
@@ -138,10 +138,10 @@ areasOnSameMonitor (ScreenInfo *screen_info,
     g_return_val_if_fail (area1 != NULL, FALSE);
     g_return_val_if_fail (area2 != NULL, FALSE);
 
-    num_monitors = xfwm_get_n_monitors (screen_info->gscr);
+    num_monitors = moth_wm_get_n_monitors (screen_info->gscr);
     for (i = 0; i < num_monitors; i++)
     {
-        xfwm_get_monitor_geometry (screen_info->gscr, i, &monitor, TRUE);
+        moth_wm_get_monitor_geometry (screen_info->gscr, i, &monitor, TRUE);
         if (gdk_rectangle_intersect (area1, &monitor, NULL) &&
             gdk_rectangle_intersect (area2, &monitor, NULL))
         {
@@ -613,7 +613,7 @@ static void
 clientAutoMaximize (Client * c, int full_w, int full_h)
 {
     if (FLAG_TEST (c->flags, CLIENT_FLAG_FULLSCREEN) ||
-        !FLAG_TEST (c->xfwm_flags, XFWM_FLAG_HAS_BORDER))
+        !FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_HAS_BORDER))
     {
         /*
          * Fullscreen or undecorated windows should not be
@@ -695,7 +695,7 @@ smartPlacement (Client * c, int full_x, int full_y, int full_w, int full_h)
             {
                 if ((c2 != c) && (c2->type != WINDOW_DESKTOP)
                     && (c->win_workspace == c2->win_workspace)
-                    && FLAG_TEST (c2->xfwm_flags, XFWM_FLAG_VISIBLE))
+                    && FLAG_TEST (c2->moth_wm_flags, MOTH_WM_FLAG_VISIBLE))
                 {
                     c2_x = frameExtentX (c2);
                     c2_frame_width = frameExtentWidth (c2);
@@ -959,7 +959,7 @@ clientFill (Client * c, int fill_type)
     TRACE ("client \"%s\" (0x%lx)", c->name, c->window);
 
     /* don't change anything if the window isn't managed by us */
-    if (!FLAG_TEST (c->xfwm_flags, XFWM_FLAG_MANAGED))
+    if (!FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_MANAGED))
     {
         return;
     }
@@ -982,7 +982,7 @@ clientFill (Client * c, int fill_type)
         /* Filter out all windows which are not visible, or not on the same layer
          * as well as the client window itself
          */
-        if ((c != c2) && FLAG_TEST (c2->xfwm_flags, XFWM_FLAG_VISIBLE) && (c2->win_layer == c->win_layer))
+        if ((c != c2) && FLAG_TEST (c2->moth_wm_flags, MOTH_WM_FLAG_VISIBLE) && (c2->win_layer == c->win_layer))
         {
             /* Fill horizontally */
             if (fill_type & CLIENT_FILL_HORIZ)

@@ -17,7 +17,7 @@
 
 
         metacity - (c) 2001 Anders Carlsson, Havoc Pennington
-        xfwm4    - (c) 2002-2015 Olivier Fourdan
+        moth-wm    - (c) 2002-2015 Olivier Fourdan
 
  */
 
@@ -194,8 +194,8 @@ wireframeInitColor (WireFrame *wireframe)
 static void wireframeSetHints (WireFrame *wireframe)
 {
     XClassHint hint = {
-        .res_name = "xfwm4-wireframe",
-        .res_class = "Xfwm4",
+        .res_name = "moth-wm-wireframe",
+        .res_class = "MothWm",
     };
 
     XSetClassHint (myScreenGetXDisplay(wireframe->screen_info),

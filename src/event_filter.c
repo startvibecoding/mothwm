@@ -16,7 +16,7 @@
         MA 02110-1301, USA.
 
 
-        xfwm4    - (c) 2002-2011 Olivier Fourdan
+        moth-wm    - (c) 2002-2011 Olivier Fourdan
 
  */
 
@@ -34,23 +34,23 @@
 #include "event_filter.h"
 
 static eventFilterStatus
-default_event_filter (XfwmEvent *event, gpointer data)
+default_event_filter (MothWmEvent *event, gpointer data)
 {
     switch (event->meta.type)
     {
-        case XFWM_EVENT_KEY:
-            TRACE ("unhandled XFWM_EVENT_KEY [%d] event", event->key.pressed);
+        case MOTH_WM_EVENT_KEY:
+            TRACE ("unhandled MOTH_WM_EVENT_KEY [%d] event", event->key.pressed);
             break;
-        case XFWM_EVENT_BUTTON:
-            TRACE ("unhandled XFWM_EVENT_BUTTON [%d] event", event->button.pressed);
+        case MOTH_WM_EVENT_BUTTON:
+            TRACE ("unhandled MOTH_WM_EVENT_BUTTON [%d] event", event->button.pressed);
             break;
-        case XFWM_EVENT_MOTION:
-            TRACE ("unhandled XFWM_EVENT_MOTION event");
+        case MOTH_WM_EVENT_MOTION:
+            TRACE ("unhandled MOTH_WM_EVENT_MOTION event");
             break;
-        case XFWM_EVENT_CROSSING:
-            TRACE ("unhandled XFWM_EVENT_CROSSING [%d] event", event->crossing.enter);
+        case MOTH_WM_EVENT_CROSSING:
+            TRACE ("unhandled MOTH_WM_EVENT_CROSSING [%d] event", event->crossing.enter);
             break;
-        case XFWM_EVENT_XEVENT:
+        case MOTH_WM_EVENT_XEVENT:
             switch (event->meta.xevent->type)
             {
                 case KeyPress:
@@ -153,9 +153,9 @@ default_event_filter (XfwmEvent *event, gpointer data)
 }
 
 static GdkFilterReturn
-eventXfwmFilter (GdkXEvent *gdk_xevent, GdkEvent *gevent, gpointer data)
+eventMothWmFilter (GdkXEvent *gdk_xevent, GdkEvent *gevent, gpointer data)
 {
-    XfwmEvent *event;
+    MothWmEvent *event;
     eventFilterStatus loop;
     eventFilterSetup *setup;
     eventFilterStack *filterelt;
@@ -166,7 +166,7 @@ eventXfwmFilter (GdkXEvent *gdk_xevent, GdkEvent *gevent, gpointer data)
     filterelt = setup->filterstack;
     g_return_val_if_fail (filterelt != NULL, GDK_FILTER_CONTINUE);
 
-    event = xfwm_device_translate_event (setup->devices, (XEvent *)gdk_xevent, NULL);
+    event = moth_wm_device_translate_event (setup->devices, (XEvent *)gdk_xevent, NULL);
     loop = EVENT_FILTER_CONTINUE;
 
     while ((filterelt) && (loop == EVENT_FILTER_CONTINUE))
@@ -176,12 +176,12 @@ eventXfwmFilter (GdkXEvent *gdk_xevent, GdkEvent *gevent, gpointer data)
         filterelt = filterelt_next;
     }
 
-    xfwm_device_free_event (event);
+    moth_wm_device_free_event (event);
     return (loop & EVENT_FILTER_REMOVE) ? GDK_FILTER_REMOVE : GDK_FILTER_CONTINUE;
 }
 
 eventFilterStack *
-eventFilterPush (eventFilterSetup *setup, XfwmFilter filter, gpointer data)
+eventFilterPush (eventFilterSetup *setup, MothWmFilter filter, gpointer data)
 {
     g_assert (filter != NULL);
     if (setup->filterstack)
@@ -219,7 +219,7 @@ eventFilterPop (eventFilterSetup *setup)
 }
 
 GdkWindow *
-eventFilterAddWin (GdkScreen *gscr, XfwmDevices *devices, long event_mask)
+eventFilterAddWin (GdkScreen *gscr, MothWmDevices *devices, long event_mask)
 {
     XWindowAttributes attribs;
     Display *dpy;
@@ -242,7 +242,7 @@ eventFilterAddWin (GdkScreen *gscr, XfwmDevices *devices, long event_mask)
     XGetWindowAttributes (dpy, xroot, &attribs);
     XSelectInput (dpy, xroot, attribs.your_event_mask | event_mask);
 #ifdef HAVE_XI2
-    xfwm_device_configure_xi2_event_mask (devices, dpy, xroot, attribs.your_event_mask | event_mask);
+    moth_wm_device_configure_xi2_event_mask (devices, dpy, xroot, attribs.your_event_mask | event_mask);
 #endif
 
     gdk_x11_ungrab_server ();
@@ -258,7 +258,7 @@ eventFilterAddWin (GdkScreen *gscr, XfwmDevices *devices, long event_mask)
 }
 
 eventFilterSetup *
-eventFilterInit (XfwmDevices *devices, gpointer data)
+eventFilterInit (MothWmDevices *devices, gpointer data)
 {
     eventFilterSetup *setup;
 
@@ -266,7 +266,7 @@ eventFilterInit (XfwmDevices *devices, gpointer data)
     setup->filterstack = NULL;
     setup->devices = devices;
     eventFilterPush (setup, default_event_filter, data);
-    gdk_window_add_filter (NULL, eventXfwmFilter, (gpointer) setup);
+    gdk_window_add_filter (NULL, eventMothWmFilter, (gpointer) setup);
 
     return (setup);
 }
@@ -275,6 +275,6 @@ void
 eventFilterClose (eventFilterSetup *setup)
 {
     while (eventFilterPop (setup));
-    gdk_window_remove_filter (NULL, eventXfwmFilter, NULL);
+    gdk_window_remove_filter (NULL, eventMothWmFilter, NULL);
     setup->filterstack = NULL;
 }

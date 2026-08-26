@@ -1,6 +1,6 @@
-bin_PROGRAMS = xfwm4
+bin_PROGRAMS = moth-wm
 
-xfwm4_SOURCES =								\
+moth_wm_SOURCES =								\
 	client.c							\
 	client.h							\
 	compositor.c							\
@@ -75,7 +75,7 @@ xfwm4_SOURCES =								\
 	xsync.h								\
 	xpm-color-table.h
 
-xfwm4_CFLAGS =								\
+moth_wm_CFLAGS =								\
 	$(GLIB_CFLAGS) 							\
 	$(GTK_CFLAGS) 							\
 	$(COMPOSITOR_CFLAGS)						\
@@ -93,11 +93,12 @@ xfwm4_CFLAGS =								\
 	-DPACKAGE_LOCALE_DIR=\"$(localedir)\"				\
 	-DDATADIR=\"$(datadir)\"					\
 	-DHELPERDIR=\"$(HELPER_PATH_PREFIX)\"				\
-	-DPACKAGE_DATADIR=\"$(pkgdatadir)\"				\
-	-DG_LOG_DOMAIN=\"xfwm4\"
+	-DSYSCONFDIR=\"$(sysconfdir)\"					\
+	-DMOTH_WM_THEME_DIR=\"$(datadir)/moth-wm/themes\"		\
+	-DG_LOG_DOMAIN=\"moth-wm\"
 
-xfwm4_LDADD =								\
-	$(top_builddir)/common/libxfwm-common.la 			\
+moth_wm_LDADD =								\
+	$(top_builddir)/common/libmoth_wm-common.la 			\
 	$(GLIB_LIBS) 							\
 	$(GTK_LIBS) 							\
 	$(COMPOSITOR_LIBS)						\
@@ -116,7 +117,7 @@ xfwm4_LDADD =								\
 	$(MATH_LIBS)
 
 AM_CPPFLAGS = 								\
-	-I${top_srcdir} 						\
+	-I$(top_srcdir) 						\
 	$(PLATFORM_CPPFLAGS)
 
 EXTRA_DIST = 								\

@@ -32,35 +32,35 @@
 
 typedef enum
 {
-    XFWM_EVENT_XEVENT,
-    XFWM_EVENT_KEY,
-    XFWM_EVENT_BUTTON,
-    XFWM_EVENT_MOTION,
-    XFWM_EVENT_CROSSING
-} XfwmEventType;
+    MOTH_WM_EVENT_XEVENT,
+    MOTH_WM_EVENT_KEY,
+    MOTH_WM_EVENT_BUTTON,
+    MOTH_WM_EVENT_MOTION,
+    MOTH_WM_EVENT_CROSSING
+} MothWmEventType;
 
 typedef struct
 {
-    XfwmEventType type;
+    MothWmEventType type;
     Window window;
     gint device;
     XEvent *xevent;
-} XfwmEventMeta;
+} MothWmEventMeta;
 
 typedef struct
 {
-    XfwmEventMeta meta;
+    MothWmEventMeta meta;
 
     Window root;
     gboolean pressed;
     guint keycode;
     guint state;
     Time time;
-} XfwmEventKey;
+} MothWmEventKey;
 
 typedef struct
 {
-    XfwmEventMeta meta;
+    MothWmEventMeta meta;
 
     Window root;
     Window subwindow;
@@ -72,22 +72,22 @@ typedef struct
     gint x_root;
     gint y_root;
     Time time;
-} XfwmEventButton;
+} MothWmEventButton;
 
 typedef struct
 {
-    XfwmEventMeta meta;
+    MothWmEventMeta meta;
 
     gint x;
     gint y;
     gint x_root;
     gint y_root;
     Time time;
-} XfwmEventMotion;
+} MothWmEventMotion;
 
 typedef struct
 {
-    XfwmEventMeta meta;
+    MothWmEventMeta meta;
 
     Window root;
     gboolean enter;
@@ -96,45 +96,45 @@ typedef struct
     gint x_root;
     gint y_root;
     Time time;
-} XfwmEventCrossing;
+} MothWmEventCrossing;
 
 typedef union
 {
-    XfwmEventMeta meta;
-    XfwmEventKey key;
-    XfwmEventButton button;
-    XfwmEventMotion motion;
-    XfwmEventCrossing crossing;
-} XfwmEvent;
+    MothWmEventMeta meta;
+    MothWmEventKey key;
+    MothWmEventButton button;
+    MothWmEventMotion motion;
+    MothWmEventCrossing crossing;
+} MothWmEvent;
 
 typedef struct
 {
     gboolean keyboard;
     gint xi2_device;
-} XfwmDevice;
+} MothWmDevice;
 
 typedef struct {
-    XfwmDevice pointer;
-    XfwmDevice keyboard;
+    MothWmDevice pointer;
+    MothWmDevice keyboard;
 
     gboolean xi2_available;
     gint xi2_opcode;
-} XfwmDevices;
+} MothWmDevices;
 
-XfwmEvent               *xfwm_device_translate_event            (XfwmDevices *,
+MothWmEvent               *moth_wm_device_translate_event            (MothWmDevices *,
                                                                  XEvent *,
-                                                                 XfwmEvent *);
-void                     xfwm_device_free_event                 (XfwmEvent *);
-void                     xfwm_device_button_update_window       (XfwmEventButton *,
+                                                                 MothWmEvent *);
+void                     moth_wm_device_free_event                 (MothWmEvent *);
+void                     moth_wm_device_button_update_window       (MothWmEventButton *,
                                                                  Window);
 #ifdef HAVE_XI2
-void                     xfwm_device_configure_xi2_event_mask   (XfwmDevices *,
+void                     moth_wm_device_configure_xi2_event_mask   (MothWmDevices *,
                                                                  Display *,
                                                                  Window,
                                                                  gulong);
 #endif
-gboolean                 xfwm_device_grab                       (XfwmDevices *,
-                                                                 XfwmDevice *,
+gboolean                 moth_wm_device_grab                       (MothWmDevices *,
+                                                                 MothWmDevice *,
                                                                  Display *,
                                                                  Window,
                                                                  gboolean,
@@ -143,11 +143,11 @@ gboolean                 xfwm_device_grab                       (XfwmDevices *,
                                                                  Window,
                                                                  Cursor,
                                                                  Time);
-void                     xfwm_device_ungrab                     (XfwmDevices *,
-                                                                 XfwmDevice *,
+void                     moth_wm_device_ungrab                     (MothWmDevices *,
+                                                                 MothWmDevice *,
                                                                  Display *,
                                                                  Time);
-gboolean                 xfwm_device_grab_button                (XfwmDevices *,
+gboolean                 moth_wm_device_grab_button                (MothWmDevices *,
                                                                  Display *,
                                                                  guint,
                                                                  guint,
@@ -158,12 +158,12 @@ gboolean                 xfwm_device_grab_button                (XfwmDevices *,
                                                                  gint,
                                                                  Window,
                                                                  Cursor);
-void                     xfwm_device_ungrab_button              (XfwmDevices *,
+void                     moth_wm_device_ungrab_button              (MothWmDevices *,
                                                                  Display *,
                                                                  guint,
                                                                  guint,
                                                                  Window);
-gboolean                 xfwm_device_grab_keycode               (XfwmDevices *,
+gboolean                 moth_wm_device_grab_keycode               (MothWmDevices *,
                                                                  Display *,
                                                                  gint,
                                                                  guint,
@@ -172,15 +172,15 @@ gboolean                 xfwm_device_grab_keycode               (XfwmDevices *,
                                                                  guint,
                                                                  gint,
                                                                  gint);
-void                     xfwm_device_ungrab_keycode             (XfwmDevices *,
+void                     moth_wm_device_ungrab_keycode             (MothWmDevices *,
                                                                  Display *,
                                                                  gint,
                                                                  guint,
                                                                  Window);
-gboolean                 xfwm_device_check_mask_event           (XfwmDevices *,
+gboolean                 moth_wm_device_check_mask_event           (MothWmDevices *,
                                                                  Display *,
                                                                  guint,
-                                                                 XfwmEvent *);
-XfwmDevices             *xfwm_devices_new                       (GdkDisplay *);
+                                                                 MothWmEvent *);
+MothWmDevices             *moth_wm_devices_new                       (GdkDisplay *);
 
 #endif /* INC_DEVICE_H */

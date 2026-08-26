@@ -1,4 +1,4 @@
-themedir = $(datadir)/themes/Kokodi/xfwm4
+themedir = $(datadir)/moth-wm/themes/Kokodi/moth-wm
 
 PNG_FILES = 								\
 	bottom-active.png						\

@@ -17,7 +17,7 @@
 
 
         oroborus - (c) 2001 Ken Lynch
-        xfwm4    - (c) 2002-2011 Olivier Fourdan
+        moth-wm    - (c) 2002-2011 Olivier Fourdan
 
  */
 
@@ -39,8 +39,8 @@
 
 #define MYWINDOW_XWINDOW(w) (w.window)
 
-typedef struct _xfwmWindow xfwmWindow;
-struct _xfwmWindow
+typedef struct _moth_wmWindow moth_wmWindow;
+struct _moth_wmWindow
 {
     ScreenInfo *screen_info;
     Visual *visual;
@@ -54,41 +54,41 @@ struct _xfwmWindow
     gboolean map;
 };
 
-void                     xfwmWindowInit                         (xfwmWindow *);
-void                     xfwmWindowSetCursor                    (xfwmWindow *,
+void                     moth_wmWindowInit                         (moth_wmWindow *);
+void                     moth_wmWindowSetCursor                    (moth_wmWindow *,
                                                                  Cursor);
-void                     xfwmWindowCreate                       (ScreenInfo *,
+void                     moth_wmWindowCreate                       (ScreenInfo *,
                                                                  Visual *,
                                                                  gint,
                                                                  Window,
-                                                                 xfwmWindow *,
+                                                                 moth_wmWindow *,
                                                                  long,
                                                                  Cursor);
-void                     xfwmWindowTemp                         (ScreenInfo *,
+void                     moth_wmWindowTemp                         (ScreenInfo *,
                                                                  Visual *,
                                                                  gint,
                                                                  Window,
-                                                                 xfwmWindow *,
+                                                                 moth_wmWindow *,
                                                                  int,
                                                                  int,
                                                                  int,
                                                                  int,
                                                                  long,
                                                                  gboolean);
-void                     xfwmWindowDelete                       (xfwmWindow *);
-void                     xfwmWindowShow                         (xfwmWindow *,
+void                     moth_wmWindowDelete                       (moth_wmWindow *);
+void                     moth_wmWindowShow                         (moth_wmWindow *,
                                                                  int,
                                                                  int,
                                                                  int,
                                                                  int,
                                                                  gboolean);
-void                     xfwmWindowHide                         (xfwmWindow *);
-gboolean                 xfwmWindowVisible                      (xfwmWindow *);
-gboolean                 xfwmWindowDeleted                      (xfwmWindow *);
-void                     xfwmWindowRaise                 (xfwmWindow *);
-void                     xfwmWindowSetGravity            (xfwmWindow *,
+void                     moth_wmWindowHide                         (moth_wmWindow *);
+gboolean                 moth_wmWindowVisible                      (moth_wmWindow *);
+gboolean                 moth_wmWindowDeleted                      (moth_wmWindow *);
+void                     moth_wmWindowRaise                 (moth_wmWindow *);
+void                     moth_wmWindowSetGravity            (moth_wmWindow *,
                                                           gint);
-void                     xfwmWindowSetBG                        (xfwmWindow *,
-                                                                 xfwmPixmap *);
+void                     moth_wmWindowSetBG                        (moth_wmWindow *,
+                                                                 moth_wmPixmap *);
 
 #endif /* INC_MYWINDOW_H */

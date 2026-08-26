@@ -16,7 +16,7 @@
         MA 02110-1301, USA.
 
 
-        xfwm4    - (c) 2002-2022 Olivier Fourdan
+        moth-wm    - (c) 2002-2022 Olivier Fourdan
 
  */
 
@@ -268,10 +268,10 @@ enum
     WM_TAKE_FOCUS,
     WM_TRANSIENT_FOR,
     WM_WINDOW_ROLE,
-    XFWM4_COMPOSITING_MANAGER,
-    XFWM4_RENDER_BACKEND,
-    XFWM4_VSYNC,
-    XFWM4_TIMESTAMP_PROP,
+    MOTH_WM_COMPOSITING_MANAGER,
+    MOTH_WM_RENDER_BACKEND,
+    MOTH_WM_VSYNC,
+    MOTH_WM_TIMESTAMP_PROP,
     XROOTPMAP,
     XSETROOT,
     GTK_READ_RCFILES,
@@ -280,8 +280,8 @@ enum
 
 typedef struct _Client            Client;
 typedef struct _DisplayInfo       DisplayInfo;
-typedef struct _xfwmPixmap        xfwmPixmap;
-typedef struct _XfwmParams        XfwmParams;
+typedef struct _moth_wmPixmap        moth_wmPixmap;
+typedef struct _MothWmParams        MothWmParams;
 typedef struct _ScreenInfo        ScreenInfo;
 typedef struct _Settings          Settings;
 
@@ -303,7 +303,7 @@ struct _DisplayInfo
     Atom atoms[ATOM_COUNT];
 
     eventFilterSetup *xfilter;
-    XfwmDevices *devices;
+    MothWmDevices *devices;
     GSList *screens;
     GSList *clients;
     GHashTable *window_table; /* client and frame window -> Client */
@@ -407,7 +407,7 @@ Client                  *myDisplayGetClientFromXSyncAlarm       (DisplayInfo *,
 #endif /* HAVE_XSYNC */
 ScreenInfo              *myDisplayGetDefaultScreen              (DisplayInfo *);
 guint32                  myDisplayUpdateCurrentTime             (DisplayInfo *,
-                                                                 XfwmEvent *);
+                                                                 MothWmEvent *);
 guint32                  myDisplayGetCurrentTime                (DisplayInfo *);
 guint32                  myDisplayGetTime                       (DisplayInfo *,
                                                                  guint32);

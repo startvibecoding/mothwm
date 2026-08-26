@@ -1,9 +1,9 @@
 appiconsdir = $(datadir)/icons/hicolor/scalable/apps
 appicons_DATA =								\
-	org.xfce.xfwm4-tweaks.svg							\
+	org.xfce.moth-wm-tweaks.svg							\
 	org.xfce.workspaces.svg						\
-	org.xfce.xfwm4.svg							\
-	xfwm4-default.svg
+	org.xfce.moth-wm.svg							\
+	moth-wm-default.svg
 
 actionsiconsdir = $(datadir)/icons/hicolor/scalable/actions
 actionsicons_DATA =							\

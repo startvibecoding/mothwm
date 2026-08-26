@@ -17,7 +17,7 @@
 
 
         oroborus - (c) 2001 Ken Lynch
-        xfwm4    - (c) 2002-2011 Olivier Fourdan
+        moth-wm    - (c) 2002-2011 Olivier Fourdan
 
  */
 
@@ -43,9 +43,9 @@ typedef struct
     gchar *name;
     const gchar *value;
 }
-xfwmColorSymbol;
+moth_wmColorSymbol;
 
-struct _xfwmPixmap
+struct _moth_wmPixmap
 {
     ScreenInfo *screen_info;
     Pixmap pixmap, mask;
@@ -56,39 +56,39 @@ struct _xfwmPixmap
     gint width, height;
 };
 
-gboolean                 xfwmPixmapRenderGdkPixbuf              (xfwmPixmap *,
+gboolean                 moth_wmPixmapRenderGdkPixbuf              (moth_wmPixmap *,
                                                                  GdkPixbuf *);
-gboolean                 xfwmPixmapLoad                         (ScreenInfo *,
-                                                                 xfwmPixmap *,
+gboolean                 moth_wmPixmapLoad                         (ScreenInfo *,
+                                                                 moth_wmPixmap *,
                                                                  const gchar *,
                                                                  const gchar *,
-                                                                 xfwmColorSymbol *);
-void                     xfwmPixmapCreate                       (ScreenInfo *,
-                                                                 xfwmPixmap *,
+                                                                 moth_wmColorSymbol *);
+void                     moth_wmPixmapCreate                       (ScreenInfo *,
+                                                                 moth_wmPixmap *,
                                                                  gint,
                                                                  gint);
-void                     xfwmPixmapInit                         (ScreenInfo *,
-                                                                 xfwmPixmap *);
-void                     xfwmPixmapFree                         (xfwmPixmap *);
-gboolean                 xfwmPixmapNone                         (xfwmPixmap *);
-void                     xfwmPixmapFillCustom                   (xfwmPixmap *,
-                                                                 xfwmPixmap *,
+void                     moth_wmPixmapInit                         (ScreenInfo *,
+                                                                 moth_wmPixmap *);
+void                     moth_wmPixmapFree                         (moth_wmPixmap *);
+gboolean                 moth_wmPixmapNone                         (moth_wmPixmap *);
+void                     moth_wmPixmapFillCustom                   (moth_wmPixmap *,
+                                                                 moth_wmPixmap *,
                                                                  gint,
                                                                  gint,
                                                                  gint,
                                                                  gint,
                                                                  cairo_matrix_t *,
                                                                  cairo_extend_t);
-void                     xfwmPixmapFill                         (xfwmPixmap *,
-                                                                 xfwmPixmap *,
+void                     moth_wmPixmapFill                         (moth_wmPixmap *,
+                                                                 moth_wmPixmap *,
                                                                  gint,
                                                                  gint,
                                                                  gint,
                                                                  gint,
                                                                  gboolean,
                                                                  gboolean);
-void                     xfwmPixmapDuplicate                    (xfwmPixmap *,
-                                                                 xfwmPixmap *);
-cairo_surface_t         *xfwmPixmapCreateSurface                (xfwmPixmap *,
+void                     moth_wmPixmapDuplicate                    (moth_wmPixmap *,
+                                                                 moth_wmPixmap *);
+cairo_surface_t         *moth_wmPixmapCreateSurface                (moth_wmPixmap *,
                                                                  gboolean);
 #endif /* INC_MYPIXMAP_H */

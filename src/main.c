@@ -17,7 +17,7 @@
 
 
         oroborus - (c) 2001 Ken Lynch
-        xfwm4    - (c) 2002-2011 Olivier Fourdan
+        moth-wm    - (c) 2002-2011 Olivier Fourdan
 
  */
 
@@ -87,12 +87,12 @@ static gboolean compositor = TRUE;
 static vblankMode vblank_mode = VBLANK_AUTO;
 /* Whether --vblank was given at all, so that asking for auto overrides the setting */
 static gboolean vblank_given = FALSE;
-#define XFWM4_ERROR      (xfwm4_error_quark ())
+#define MOTH_WM_ERROR      (moth_wm_error_quark ())
 
 static GQuark
-xfwm4_error_quark (void)
+moth_wm_error_quark (void)
 {
-  return g_quark_from_static_string ("xfwm4-error-quark");
+  return g_quark_from_static_string ("moth-wm-error-quark");
 }
 #endif /* HAVE_COMPOSITOR */
 
@@ -106,14 +106,14 @@ setupLog (gboolean debug)
 
     if (debug)
     {
-        str = g_getenv ("XFWM4_LOG_FILE");
+        str = g_getenv ("MOTH_WM_LOG_FILE");
         if (str)
         {
             logfile = g_strdup (str);
         }
         else
         {
-            logfile = g_strdup_printf ("xfwm4-debug-%d.log", (int) getpid ());
+            logfile = g_strdup_printf ("moth-wm-debug-%d.log", (int) getpid ());
         }
     }
     else
@@ -232,7 +232,7 @@ ensure_basedir_spec (void)
     /* test if new directory is there */
 
     new = xfce_resource_save_location (XFCE_RESOURCE_CONFIG,
-                                       "xfce4" G_DIR_SEPARATOR_S "xfwm4",
+                                       "xfce4" G_DIR_SEPARATOR_S "moth-wm",
                                        FALSE);
 
     if (g_file_test (new, G_FILE_TEST_IS_DIR))
@@ -390,7 +390,7 @@ compositor_callback (const gchar  *name,
     }
     else
     {
-        g_set_error (error, XFWM4_ERROR, 0, "Unrecognized compositor option \"%s\"", value);
+        g_set_error (error, MOTH_WM_ERROR, 0, "Unrecognized compositor option \"%s\"", value);
         return FALSE;
     }
 
@@ -408,7 +408,7 @@ vblank_callback (const gchar  *name,
     vblank_mode = compositorParseVblankMode (value);
     if (vblank_mode == VBLANK_ERROR)
     {
-        g_set_error (error, XFWM4_ERROR, 0, "Unrecognized compositor option \"%s\"", value);
+        g_set_error (error, MOTH_WM_ERROR, 0, "Unrecognized compositor option \"%s\"", value);
         return FALSE;
     }
     vblank_given = TRUE;
@@ -429,28 +429,28 @@ init_compositor_screen (ScreenInfo *screen_info)
 
     if (display_info->enable_compositor)
     {
-        gboolean xfwm4_compositor;
+        gboolean moth_wm_compositor;
 
-        xfwm4_compositor = FALSE;
+        moth_wm_compositor = FALSE;
         if (screen_info->params->use_compositing)
         {
             /* Enable compositor if "use compositing" is enabled */
-            xfwm4_compositor = compositorManageScreen (screen_info);
+            moth_wm_compositor = compositorManageScreen (screen_info);
         }
         /*
            The user may want to use the manual compositing, but the installed
            system may not support it, so we need to double check, to see if
            initialization of the compositor was successful.
           */
-        if (xfwm4_compositor)
+        if (moth_wm_compositor)
         {
             /*
-               Acquire selection on XFWM4_COMPOSITING_MANAGER to advertise our own
+               Acquire selection on MOTH_WM_COMPOSITING_MANAGER to advertise our own
                compositing manager (used by WM tweaks to determine whether or not
                show the "compositor" tab.
              */
-            setAtomIdManagerOwner (display_info, XFWM4_COMPOSITING_MANAGER,
-                                   screen_info->xroot, screen_info->xfwm4_win);
+            setAtomIdManagerOwner (display_info, MOTH_WM_COMPOSITING_MANAGER,
+                                   screen_info->xroot, screen_info->moth_wm_win);
         }
     }
 }
@@ -462,7 +462,7 @@ initialize (gboolean replace_wm)
     DisplayInfo *display_info;
     gint i, nscreens, default_screen;
 
-    DBG ("xfwm4 starting, using GTK+-%d.%d.%d", gtk_major_version,
+    DBG ("moth-wm starting, using GTK+-%d.%d.%d", gtk_major_version,
          gtk_minor_version, gtk_micro_version);
 
     ensure_basedir_spec ();
@@ -538,13 +538,13 @@ initialize (gboolean replace_wm)
         sn_init_display (screen_info);
         myDisplayAddScreen (display_info, screen_info);
         screen_info->current_ws = getNetCurrentDesktop (display_info, screen_info->xroot);
-        setUTF8StringHint (display_info, screen_info->xfwm4_win, NET_WM_NAME, "Xfwm4");
-        setNetSupportedHint (display_info, screen_info->xroot, screen_info->xfwm4_win);
+        setUTF8StringHint (display_info, screen_info->moth_wm_win, NET_WM_NAME, "MothWm");
+        setNetSupportedHint (display_info, screen_info->xroot, screen_info->moth_wm_win);
         setNetDesktopInfo (display_info, screen_info->xroot, screen_info->current_ws,
                                    screen_info->width,
                                    screen_info->height);
         workspaceUpdateArea (screen_info);
-        XSetInputFocus (display_info->dpy, screen_info->xfwm4_win, RevertToPointerRoot, CurrentTime);
+        XSetInputFocus (display_info->dpy, screen_info->moth_wm_win, RevertToPointerRoot, CurrentTime);
 
         clientFrameAll (screen_info);
 
@@ -559,7 +559,7 @@ initialize (gboolean replace_wm)
         return -1;
     }
     display_info->xfilter = eventFilterInit (display_info->devices, (gpointer) display_info);
-    eventFilterPush (display_info->xfilter, xfwm4_event_filter, (gpointer) display_info);
+    eventFilterPush (display_info->xfilter, moth_wm_event_filter, (gpointer) display_info);
     initPerDisplayCallbacks (display_info);
 
     return sessionStart (display_info);
@@ -628,7 +628,7 @@ main (int argc, char **argv)
      *
      * To avoid that, our compositor was issuing a `glXWaitGL()` immediately
      * after the call to `glXSwapBuffers()` but that translates as a busy
-     * wait, hence dramatically increasing CPU usage of xfwm4 with the
+     * wait, hence dramatically increasing CPU usage of moth-wm with the
      * NVIDIA proprietary/closed source driver.
      *
      * Instruct the NVIDIA proprietary/closed source driver to allow only
@@ -645,7 +645,7 @@ main (int argc, char **argv)
 
     xfce_textdomain (GETTEXT_PACKAGE, PACKAGE_LOCALE_DIR, "UTF-8");
 
-    /* xfwm4 is an X11 window manager, no point in trying to connect to
+    /* moth-wm is an X11 window manager, no point in trying to connect to
      * any other display server (like when running nested within a
      * Wayland compositor).
      */
@@ -674,7 +674,7 @@ main (int argc, char **argv)
 #ifdef DEBUG
     setupLog (debug);
 #endif /* DEBUG */
-    DBG ("xfwm4 starting");
+    DBG ("moth-wm starting");
 
     gtk_init (&argc, &argv);
 
@@ -712,6 +712,6 @@ main (int argc, char **argv)
             break;
     }
     cleanUp ();
-    DBG ("xfwm4 terminated");
+    DBG ("moth-wm terminated");
     return 0;
 }

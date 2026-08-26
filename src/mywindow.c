@@ -16,7 +16,7 @@
         MA 02110-1301, USA.
 
 
-        xfwm4    - (c) 2002-2011 Olivier Fourdan
+        moth-wm    - (c) 2002-2011 Olivier Fourdan
 
  */
 
@@ -36,7 +36,7 @@
 #include "screen.h"
 
 static void
-xfwmWindowSetVisual (xfwmWindow * win, Visual *visual, gint depth)
+moth_wmWindowSetVisual (moth_wmWindow * win, Visual *visual, gint depth)
 {
     g_return_if_fail (win->screen_info != NULL);
 
@@ -60,7 +60,7 @@ xfwmWindowSetVisual (xfwmWindow * win, Visual *visual, gint depth)
 }
 
 void
-xfwmWindowInit (xfwmWindow * win)
+moth_wmWindowInit (moth_wmWindow * win)
 {
     g_return_if_fail (win != NULL);
 
@@ -78,7 +78,7 @@ xfwmWindowInit (xfwmWindow * win)
 }
 
 void
-xfwmWindowSetCursor (xfwmWindow * win, Cursor cursor)
+moth_wmWindowSetCursor (moth_wmWindow * win, Cursor cursor)
 {
     ScreenInfo *screen_info;
     DisplayInfo *display_info;
@@ -97,8 +97,8 @@ xfwmWindowSetCursor (xfwmWindow * win, Cursor cursor)
 }
 
 void
-xfwmWindowCreate (ScreenInfo * screen_info, Visual *visual, gint depth, Window parent,
-                  xfwmWindow * win, long eventmask, Cursor cursor)
+moth_wmWindowCreate (ScreenInfo * screen_info, Visual *visual, gint depth, Window parent,
+                  moth_wmWindow * win, long eventmask, Cursor cursor)
 {
     XSetWindowAttributes attributes;
     unsigned long valuemask;
@@ -127,20 +127,20 @@ xfwmWindowCreate (ScreenInfo * screen_info, Visual *visual, gint depth, Window p
     win->y = 0;
     win->width = 1;
     win->height = 1;
-    xfwmWindowSetVisual (win, visual, depth);
-    xfwmWindowSetCursor (win, cursor);
+    moth_wmWindowSetVisual (win, visual, depth);
+    moth_wmWindowSetCursor (win, cursor);
 #ifdef HAVE_RENDER
     win->pict_format = XRenderFindVisualFormat (myScreenGetXDisplay (screen_info), win->visual);
 #endif
 #ifdef HAVE_XI2
-    xfwm_device_configure_xi2_event_mask (screen_info->display_info->devices,
+    moth_wm_device_configure_xi2_event_mask (screen_info->display_info->devices,
                                           screen_info->display_info->dpy,
                                           win->window, eventmask);
 #endif
 }
 
 void
-xfwmWindowDelete (xfwmWindow * win)
+moth_wmWindowDelete (moth_wmWindow * win)
 {
     TRACE ("win %p (0x%lx)", win, win->window);
 
@@ -155,7 +155,7 @@ xfwmWindowDelete (xfwmWindow * win)
 
 /* Put one piece of the frame above whatever else the frame holds */
 void
-xfwmWindowRaise (xfwmWindow * win)
+moth_wmWindowRaise (moth_wmWindow * win)
 {
     if (win->window == None)
     {
@@ -171,7 +171,7 @@ xfwmWindowRaise (xfwmWindow * win)
  * waiting to be moved by the next frame drawing, a request later.
  */
 void
-xfwmWindowSetGravity (xfwmWindow * win, gint gravity)
+moth_wmWindowSetGravity (moth_wmWindow * win, gint gravity)
 {
     XSetWindowAttributes attributes;
 
@@ -186,7 +186,7 @@ xfwmWindowSetGravity (xfwmWindow * win, gint gravity)
 }
 
 void
-xfwmWindowShow (xfwmWindow * win, int x, int y, int width, int height,
+moth_wmWindowShow (moth_wmWindow * win, int x, int y, int width, int height,
     gboolean refresh)
 {
     ScreenInfo *screen_info;
@@ -200,7 +200,7 @@ xfwmWindowShow (xfwmWindow * win, int x, int y, int width, int height,
     }
     if ((width < 1) || (height < 1))
     {
-        xfwmWindowHide (win);
+        moth_wmWindowHide (win);
         return;
     }
 
@@ -258,7 +258,7 @@ xfwmWindowShow (xfwmWindow * win, int x, int y, int width, int height,
 }
 
 void
-xfwmWindowHide (xfwmWindow * win)
+moth_wmWindowHide (moth_wmWindow * win)
 {
     TRACE ("win %p (0x%lx)", win, win->window);
 
@@ -271,7 +271,7 @@ xfwmWindowHide (xfwmWindow * win)
 }
 
 gboolean
-xfwmWindowVisible (xfwmWindow *win)
+moth_wmWindowVisible (moth_wmWindow *win)
 {
     g_return_val_if_fail (win, FALSE);
 
@@ -279,7 +279,7 @@ xfwmWindowVisible (xfwmWindow *win)
 }
 
 gboolean
-xfwmWindowDeleted (xfwmWindow *win)
+moth_wmWindowDeleted (moth_wmWindow *win)
 {
     g_return_val_if_fail (win, TRUE);
 
@@ -287,9 +287,9 @@ xfwmWindowDeleted (xfwmWindow *win)
 }
 
 void
-xfwmWindowTemp (ScreenInfo *screen_info, Visual *visual,
+moth_wmWindowTemp (ScreenInfo *screen_info, Visual *visual,
                 gint depth, Window parent,
-                xfwmWindow * win,
+                moth_wmWindow * win,
                 int x, int y, int width, int height,
                 long eventmask,
                 gboolean bottom)
@@ -323,9 +323,9 @@ xfwmWindowTemp (ScreenInfo *screen_info, Visual *visual,
     win->y = y;
     win->width = width;
     win->height = height;
-    xfwmWindowSetVisual (win, visual, depth);
+    moth_wmWindowSetVisual (win, visual, depth);
 #ifdef HAVE_XI2
-    xfwm_device_configure_xi2_event_mask (screen_info->display_info->devices,
+    moth_wm_device_configure_xi2_event_mask (screen_info->display_info->devices,
                                           screen_info->display_info->dpy,
                                           win->window, eventmask);
 #endif
@@ -334,7 +334,7 @@ xfwmWindowTemp (ScreenInfo *screen_info, Visual *visual,
 
 #ifdef HAVE_RENDER
 static gboolean
-xfwmWindowCopyComposite (xfwmWindow * win, xfwmPixmap * pix)
+moth_wmWindowCopyComposite (moth_wmWindow * win, moth_wmPixmap * pix)
 {
     if (myDisplayHaveRender (win->screen_info->display_info))
     {
@@ -385,7 +385,7 @@ xfwmWindowCopyComposite (xfwmWindow * win, xfwmPixmap * pix)
 #endif
 
 void
-xfwmWindowSetBG (xfwmWindow * win, xfwmPixmap * pix)
+moth_wmWindowSetBG (moth_wmWindow * win, moth_wmPixmap * pix)
 {
     ScreenInfo *screen_info;
     DisplayInfo *display_info;
@@ -406,7 +406,7 @@ xfwmWindowSetBG (xfwmWindow * win, xfwmPixmap * pix)
         (win->depth  != screen_info->depth))
     {
         /* Try to use Render */
-        done = xfwmWindowCopyComposite (win, pix);
+        done = moth_wmWindowCopyComposite (win, pix);
     }
 #endif
 

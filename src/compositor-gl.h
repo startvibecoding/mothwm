@@ -14,7 +14,7 @@
         along with this program; if not, write to the Free Software
         Foundation, Inc., Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
 
-        xfwm4 - (c) 2002-2011 Olivier Fourdan
+        moth-wm - (c) 2002-2011 Olivier Fourdan
 
         OpenGL rendering backend for the compositor.
 
@@ -39,47 +39,47 @@
  * Returns FALSE if the driver lacks anything required, in which case the
  * caller must keep using the XRender path.
  */
-gboolean         xfwmGLScreenInit               (ScreenInfo *);
-void             xfwmGLScreenFinish             (ScreenInfo *);
+gboolean         moth_wmGLScreenInit               (ScreenInfo *);
+void             moth_wmGLScreenFinish             (ScreenInfo *);
 
 /*
  * Paint the whole screen from the window textures. Returns FALSE when the
  * frame could not be painted, the caller then falls back to XRender.
  */
-gboolean         xfwmGLPaintAll                 (ScreenInfo *,
+gboolean         moth_wmGLPaintAll                 (ScreenInfo *,
                                                  XserverRegion);
 
 /*
  * Whether that frame was dropped for a window that could not be bound, and so
  * has to be painted again. Answering clears it.
  */
-gboolean         xfwmGLTakeRetryPaint           (ScreenInfo *);
+gboolean         moth_wmGLTakeRetryPaint           (ScreenInfo *);
 
 /*
  * The repaint loop found the fence of the last frame still unsignalled and
- * gave up this turn. Counted for XFWM4_GL_PROFILE, which reports how many of
+ * gave up this turn. Counted for MOTH_WM_GL_PROFILE, which reports how many of
  * those turns each painted frame costs.
  */
-void             xfwmGLNoteFenceWait            (ScreenInfo *);
+void             moth_wmGLNoteFenceWait            (ScreenInfo *);
 
-void             xfwmGLScreenDetached           (ScreenInfo *);
-void             xfwmGLScreenReattached         (ScreenInfo *);
-void             xfwmGLScreenSizeChanged        (ScreenInfo *);
-void             xfwmGLFreeWindowData           (CWindow *);
-void             xfwmGLInvalidateWindowRegions  (CWindow *);
-void             xfwmGLTranslateWindowRegions   (CWindow *,
+void             moth_wmGLScreenDetached           (ScreenInfo *);
+void             moth_wmGLScreenReattached         (ScreenInfo *);
+void             moth_wmGLScreenSizeChanged        (ScreenInfo *);
+void             moth_wmGLFreeWindowData           (CWindow *);
+void             moth_wmGLInvalidateWindowRegions  (CWindow *);
+void             moth_wmGLTranslateWindowRegions   (CWindow *,
                                                  gint,
                                                  gint);
-void             xfwmGLSetOpaqueRects           (CWindow *,
+void             moth_wmGLSetOpaqueRects           (CWindow *,
                                                  XRectangle *,
                                                  gint);
-void             xfwmGLFreeWindowShadow         (CWindow *);
-void             xfwmGLInvalidateRootTexture    (ScreenInfo *);
-gboolean         xfwmGLRootPixmapCoversScreen   (ScreenInfo *);
-gboolean         xfwmGLDamageRootPixmap         (ScreenInfo *,
+void             moth_wmGLFreeWindowShadow         (CWindow *);
+void             moth_wmGLInvalidateRootTexture    (ScreenInfo *);
+gboolean         moth_wmGLRootPixmapCoversScreen   (ScreenInfo *);
+gboolean         moth_wmGLDamageRootPixmap         (ScreenInfo *,
                                                  Drawable);
-const gchar     *xfwmGLGetRendererName          (ScreenInfo *);
-void             xfwmGLUpdateWindowShadow       (CWindow *,
+const gchar     *moth_wmGLGetRendererName          (ScreenInfo *);
+void             moth_wmGLUpdateWindowShadow       (CWindow *,
                                                  gdouble,
                                                  gint,
                                                  gint);

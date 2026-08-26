@@ -18,7 +18,7 @@
 
         xcompmgr - (c) 2003 Keith Packard
         metacity - (c) 2003, 2004 Red Hat, Inc.
-        xfwm4    - (c) 2005-2021 Olivier Fourdan
+        moth-wm    - (c) 2005-2021 Olivier Fourdan
 
 */
 
@@ -63,7 +63,7 @@
 #include "compositor.h"
 
 #ifdef HAVE_COMPOSITOR
-#include "common/xfwm-common.h"
+#include "common/moth_wm-common.h"
 
 #include <X11/extensions/Xcomposite.h>
 #include <X11/extensions/Xdamage.h>
@@ -792,7 +792,7 @@ drop_win_shadow (CWindow *cw)
         cw->shadow = None;
     }
 #ifdef HAVE_EPOXY
-    xfwmGLFreeWindowShadow (cw);
+    moth_wmGLFreeWindowShadow (cw);
 #endif /* HAVE_EPOXY */
     cw->shadow_width = 0;
     cw->shadow_height = 0;
@@ -829,7 +829,7 @@ free_win_data (CWindow *cw, gboolean delete)
     myDisplayErrorTrapPush (display_info);
 #ifdef HAVE_EPOXY
     /* The GLX pixmap has to go before the pixmap it is bound to */
-    xfwmGLFreeWindowData (cw);
+    moth_wmGLFreeWindowData (cw);
 #endif /* HAVE_EPOXY */
 #if HAVE_NAME_WINDOW_PIXMAP
     if (cw->name_window_pixmap)
@@ -856,7 +856,7 @@ free_win_data (CWindow *cw, gboolean delete)
     free_win_size_regions (cw);
 
 #ifdef HAVE_EPOXY
-    xfwmGLInvalidateWindowRegions (cw);
+    moth_wmGLInvalidateWindowRegions (cw);
 #endif /* HAVE_EPOXY */
 
     if (cw->borderClip)
@@ -898,7 +898,7 @@ free_win_data (CWindow *cw, gboolean delete)
         }
 
 #ifdef HAVE_EPOXY
-        xfwmGLSetOpaqueRects (cw, NULL, 0);
+        moth_wmGLSetOpaqueRects (cw, NULL, 0);
 #endif /* HAVE_EPOXY */
 
         g_slice_free (CWindow, cw);
@@ -1493,7 +1493,7 @@ glx_available (ScreenInfo *screen_info, gboolean verbose)
     int error_base, event_base;
     int version;
 
-    if (!xfwm_is_default_screen (screen_info->gscr))
+    if (!moth_wm_is_default_screen (screen_info->gscr))
     {
         if (verbose)
         {
@@ -1855,7 +1855,7 @@ shutdown_gl_render (ScreenInfo *screen_info)
 {
     GList *list;
 
-    xfwmGLScreenFinish (screen_info);
+    moth_wmGLScreenFinish (screen_info);
     free_glx_data (screen_info);
     screen_info->use_gl_render = FALSE;
 
@@ -2561,7 +2561,7 @@ ensure_win_shadow (CWindow *cw)
              * cw->shadow_width stays zero, which is what brings us back here
              * on the next repaint.
              */
-            xfwmGLUpdateWindowShadow (cw, shadow_opacity, width, height);
+            moth_wmGLUpdateWindowShadow (cw, shadow_opacity, width, height);
         }
         else
 #endif /* HAVE_EPOXY */
@@ -3081,14 +3081,14 @@ set_render_backend_property (ScreenInfo *screen_info)
     if (!screen_info->compositor_active)
     {
         XDeleteProperty (display_info->dpy, screen_info->xroot,
-                         display_info->atoms[XFWM4_RENDER_BACKEND]);
+                         display_info->atoms[MOTH_WM_RENDER_BACKEND]);
         XDeleteProperty (display_info->dpy, screen_info->xroot,
-                         display_info->atoms[XFWM4_VSYNC]);
+                         display_info->atoms[MOTH_WM_VSYNC]);
         return;
     }
 
 #ifdef HAVE_EPOXY
-    renderer = xfwmGLGetRendererName (screen_info);
+    renderer = moth_wmGLGetRendererName (screen_info);
 #endif /* HAVE_EPOXY */
 
     if (renderer != NULL)
@@ -3107,11 +3107,11 @@ set_render_backend_property (ScreenInfo *screen_info)
     }
 
     setUTF8StringHint (display_info, screen_info->xroot,
-                       XFWM4_RENDER_BACKEND, value);
+                       MOTH_WM_RENDER_BACKEND, value);
     g_free (value);
 
     setUTF8StringHint (display_info, screen_info->xroot,
-                       XFWM4_VSYNC, vsync_state (screen_info));
+                       MOTH_WM_VSYNC, vsync_state (screen_info));
 }
 
 
@@ -3145,8 +3145,8 @@ abandon_gl_render (ScreenInfo *screen_info)
         CWindow *cw = (CWindow *) list->data;
 
         drop_win_shadow (cw);
-        xfwmGLFreeWindowData (cw);
-        xfwmGLInvalidateWindowRegions (cw);
+        moth_wmGLFreeWindowData (cw);
+        moth_wmGLInvalidateWindowRegions (cw);
         if (cw->extents)
         {
             XFixesDestroyRegion (display_info->dpy, cw->extents);
@@ -3196,7 +3196,7 @@ paint_all (ScreenInfo *screen_info, XserverRegion region, gushort buffer)
 #ifdef HAVE_EPOXY
     if (screen_info->use_gl_render)
     {
-        if (xfwmGLPaintAll (screen_info, region))
+        if (moth_wmGLPaintAll (screen_info, region))
         {
             return;
         }
@@ -3550,7 +3550,7 @@ repair_screen (ScreenInfo *screen_info)
          {
              DBG ("Waiting for GL pipeline");
              /* Checks for itself that the GL renderer is profiling */
-             xfwmGLNoteFenceWait (screen_info);
+             moth_wmGLNoteFenceWait (screen_info);
              return (screen_info->allDamage != None);
          }
      }
@@ -3578,7 +3578,7 @@ repair_screen (ScreenInfo *screen_info)
         paint_all (screen_info, damage, screen_info->current_buffer);
 
         /*
-         * XFWM4_PAINT_STATS: how many screens a second each renderer actually
+         * MOTH_WM_PAINT_STATS: how many screens a second each renderer actually
          * paints. The GL renderer counts its own, but comparing its rate with
          * XRender's needs one counter that does not care which is in use.
          * The counters live on the screen, every screen paints its own rate.
@@ -3588,7 +3588,7 @@ repair_screen (ScreenInfo *screen_info)
 
             if (want < 0)
             {
-                want = (g_getenv ("XFWM4_PAINT_STATS") != NULL);
+                want = (g_getenv ("MOTH_WM_PAINT_STATS") != NULL);
             }
             if (want)
             {
@@ -3637,7 +3637,7 @@ repair_screen (ScreenInfo *screen_info)
          * screen again, or nothing would bring us back here. Only after
          * allDamage is cleared above, otherwise this is thrown away with it.
          */
-        if (screen_info->use_gl_render && xfwmGLTakeRetryPaint (screen_info))
+        if (screen_info->use_gl_render && moth_wmGLTakeRetryPaint (screen_info))
         {
             damage_screen (screen_info);
         }
@@ -4114,7 +4114,7 @@ init_opacity (CWindow *cw)
     cw->native_opacity = FALSE;
     if (c)
     {
-        cw->opacity_locked = FLAG_TEST (c->xfwm_flags, XFWM_FLAG_OPACITY_LOCKED);
+        cw->opacity_locked = FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_OPACITY_LOCKED);
         cw->opacity = c->opacity_applied;
         cw->native_opacity = WIN_IS_OPAQUE(cw);
     }
@@ -4155,7 +4155,7 @@ update_opaque_region (CWindow *cw, Window id)
      * property a second time. Only the opaque region changed, the shape of the
      * window is a separate fact and its cache is left alone.
      */
-    xfwmGLSetOpaqueRects (cw, rects, (gint) nrects);
+    moth_wmGLSetOpaqueRects (cw, rects, (gint) nrects);
 #endif /* HAVE_EPOXY */
     if (nrects)
     {
@@ -4430,7 +4430,7 @@ resize_win (CWindow *cw, gint x, gint y, gint width, gint height, gint bw)
 #if HAVE_NAME_WINDOW_PIXMAP
 #ifdef HAVE_EPOXY
         /* The GLX pixmap wraps the pixmap below, it cannot outlive it */
-        xfwmGLFreeWindowData (cw);
+        moth_wmGLFreeWindowData (cw);
 #endif /* HAVE_EPOXY */
         if (cw->name_window_pixmap)
         {
@@ -4467,11 +4467,11 @@ resize_win (CWindow *cw, gint x, gint y, gint width, gint height, gint bw)
         if ((cw->attr.width == width) && (cw->attr.height == height) &&
             (cw->attr.border_width == bw))
         {
-            xfwmGLTranslateWindowRegions (cw, x - cw->attr.x, y - cw->attr.y);
+            moth_wmGLTranslateWindowRegions (cw, x - cw->attr.x, y - cw->attr.y);
         }
         else
         {
-            xfwmGLInvalidateWindowRegions (cw);
+            moth_wmGLInvalidateWindowRegions (cw);
         }
 #endif /* HAVE_EPOXY */
     }
@@ -4532,7 +4532,7 @@ reshape_win (CWindow *cw)
     free_win_size_regions (cw);
 
 #ifdef HAVE_EPOXY
-    xfwmGLInvalidateWindowRegions (cw);
+    moth_wmGLInvalidateWindowRegions (cw);
 #endif /* HAVE_EPOXY */
 
     if (damage)
@@ -4752,7 +4752,7 @@ compositorHandleDamage (DisplayInfo *display_info, XDamageNotifyEvent *ev)
         for (list = display_info->screens; list; list = g_slist_next (list))
         {
             screen_info = (ScreenInfo *) list->data;
-            if (xfwmGLDamageRootPixmap (screen_info, ev->drawable))
+            if (moth_wmGLDamageRootPixmap (screen_info, ev->drawable))
             {
                 XserverRegion parts;
 
@@ -4761,7 +4761,7 @@ compositorHandleDamage (DisplayInfo *display_info, XDamageNotifyEvent *ev)
                 XDamageSubtract (display_info->dpy, ev->damage, None, parts);
                 myDisplayErrorTrapPopIgnored (display_info);
 
-                if (xfwmGLRootPixmapCoversScreen (screen_info))
+                if (moth_wmGLRootPixmapCoversScreen (screen_info))
                 {
                     /*
                      * One copy of the pixmap covers the screen, so its
@@ -4818,7 +4818,7 @@ compositorHandlePropertyNotify (DisplayInfo *display_info, XPropertyEvent *ev)
                 myDisplayErrorTrapPush (display_info);
                 XClearArea (display_info->dpy, screen_info->output, 0, 0, 0, 0, TRUE);
 #ifdef HAVE_EPOXY
-                xfwmGLInvalidateRootTexture (screen_info);
+                moth_wmGLInvalidateRootTexture (screen_info);
 #endif /* HAVE_EPOXY */
                 if (screen_info->rootTile)
                 {
@@ -4879,11 +4879,11 @@ compositorHandlePropertyNotify (DisplayInfo *display_info, XPropertyEvent *ev)
             {
                 if (cw->opacity_locked)
                 {
-                    FLAG_SET (cw->c->xfwm_flags, XFWM_FLAG_OPACITY_LOCKED);
+                    FLAG_SET (cw->c->moth_wm_flags, MOTH_WM_FLAG_OPACITY_LOCKED);
                 }
                 else
                 {
-                    FLAG_UNSET (cw->c->xfwm_flags, XFWM_FLAG_OPACITY_LOCKED);
+                    FLAG_UNSET (cw->c->moth_wm_flags, MOTH_WM_FLAG_OPACITY_LOCKED);
                 }
             }
         }
@@ -5601,7 +5601,7 @@ compositorHandleEvent (DisplayInfo *display_info, XEvent *ev)
 }
 
 void
-compositorZoomIn (ScreenInfo *screen_info, XfwmEventButton *event)
+compositorZoomIn (ScreenInfo *screen_info, MothWmEventButton *event)
 {
     TRACE ("entering");
 
@@ -5638,7 +5638,7 @@ compositorZoomIn (ScreenInfo *screen_info, XfwmEventButton *event)
     {
         gint timeout_rate;
 
-        timeout_rate = xfwm_get_primary_refresh_rate (screen_info->gscr);
+        timeout_rate = moth_wm_get_primary_refresh_rate (screen_info->gscr);
         screen_info->zoom_timeout_id = g_timeout_add ((1000 / timeout_rate /* per second */),
                                                       zoom_timeout_cb, screen_info);
     }
@@ -5647,7 +5647,7 @@ compositorZoomIn (ScreenInfo *screen_info, XfwmEventButton *event)
 }
 
 void
-compositorZoomOut (ScreenInfo *screen_info, XfwmEventButton *event)
+compositorZoomOut (ScreenInfo *screen_info, MothWmEventButton *event)
 {
     TRACE ("entering");
 
@@ -5819,7 +5819,7 @@ resume_gl (ScreenInfo *screen_info)
         return FALSE;
     }
 
-    xfwmGLScreenReattached (screen_info);
+    moth_wmGLScreenReattached (screen_info);
     /* The GL renderer drives the screen, nothing else presents */
     screen_info->use_glx = FALSE;
 
@@ -5828,7 +5828,7 @@ resume_gl (ScreenInfo *screen_info)
 
 /* Build the GL side from nothing, for whichever of the two paths wants it */
 /*
- * Which GL backend a screen should use. XFWM4_GL_BACKEND=egl or =glx forces
+ * Which GL backend a screen should use. MOTH_WM_GL_BACKEND=egl or =glx forces
  * the answer; with nothing forced, EGL. It is the cheapest backend on the
  * processor on every stack measured (NVIDIA proprietary, AMD radeonsi, zink
  * on NVK), on the NVIDIA driver it is also the one that presents without the
@@ -5839,7 +5839,7 @@ resume_gl (ScreenInfo *screen_info)
 static gboolean
 gl_backend_wants_egl (void)
 {
-    return (g_strcmp0 (g_getenv ("XFWM4_GL_BACKEND"), "glx") != 0);
+    return (g_strcmp0 (g_getenv ("MOTH_WM_GL_BACKEND"), "glx") != 0);
 }
 
 static void
@@ -5889,7 +5889,7 @@ setup_gl (ScreenInfo *screen_info)
 
         screen_info->use_glx = FALSE;
         screen_info->use_egl_backend = TRUE;
-        screen_info->use_gl_render = xfwmGLScreenInit (screen_info);
+        screen_info->use_gl_render = moth_wmGLScreenInit (screen_info);
 
         if (screen_info->use_gl_render)
         {
@@ -5925,7 +5925,7 @@ setup_gl (ScreenInfo *screen_info)
 
     if (want_gl_render)
     {
-        screen_info->use_gl_render = xfwmGLScreenInit (screen_info);
+        screen_info->use_gl_render = moth_wmGLScreenInit (screen_info);
     }
     /*
      * Presenting the XRender buffer through GLX is only wanted when the vblank
@@ -6030,7 +6030,7 @@ compositorManageScreen (ScreenInfo *screen_info)
         return FALSE;
     }
 
-    compositorSetCMSelection (screen_info, screen_info->xfwm4_win);
+    compositorSetCMSelection (screen_info, screen_info->moth_wm_win);
     display_info = screen_info->display_info;
 
     screen_info->output = screen_info->xroot;
@@ -6361,7 +6361,7 @@ unmanage_screen (ScreenInfo *screen_info, gboolean keep_gl)
          * backend has its own drawable to drop, the other call is a no-op.
          */
         detach_glx_window (screen_info);
-        xfwmGLScreenDetached (screen_info);
+        moth_wmGLScreenDetached (screen_info);
     }
     else if (screen_info->use_gl_render)
     {
@@ -6694,7 +6694,7 @@ compositorUpdateScreenSize (ScreenInfo *screen_info)
     }
 
 #ifdef HAVE_EPOXY
-    xfwmGLScreenSizeChanged (screen_info);
+    moth_wmGLScreenSizeChanged (screen_info);
 #endif /* HAVE_EPOXY */
 
 #ifdef HAVE_EPOXY

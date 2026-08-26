@@ -1,6 +1,5 @@
-@SET_MAKE@
-
-ACLOCAL_AMFLAGS = -I m4 ${ACLOCAL_FLAGS}
+# Autoconf macros shipped with this project.
+ACLOCAL_AMFLAGS = -I m4
 
 EXTRA_DIST =								\
 	example.gtkrc-2.0						\
@@ -16,9 +15,6 @@ SUBDIRS = 								\
 	src 								\
 	themes								\
 	po
-
-distclean-local:
-	rm -rf *.cache po/.intltool-merge-cache.lock
 
 .PHONY: ChangeLog
 
@@ -54,10 +50,10 @@ compile_flags.txt: Makefile
 	-I${top_srcdir} \
 	-DHAVE_CONFIG_H=1 \
 	-DPACKAGE_LOCALE_DIR=\"$(localedir)\" \
-	-DDATADIR=\"$(datadir)\" \
 	-DHELPERDIR=\"$(HELPER_PATH_PREFIX)\" \
-	-DPACKAGE_DATADIR=\"$(pkgdatadir)\" \
-	-DG_LOG_DOMAIN=\"xfwm4\"; \
+	-DSYSCONFDIR=\"$(sysconfdir)\" \
+	-DMOTH_WM_THEME_DIR=\"$(datadir)/moth-wm/themes\" \
+	-DG_LOG_DOMAIN=\"moth-wm\"; \
 	do \
 		echo "$$i" >> $@ || exit 1; \
 	done

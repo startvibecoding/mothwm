@@ -1,6 +1,6 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR Xfce
-# This file is distributed under the same license as the xfwm4.master package.
+# This file is distributed under the same license as the moth-wm.master package.
 # 
 # Translators:
 # Саша Петровић <salepetronije@gmail.com>, 2012,2014
@@ -9,12 +9,12 @@
 # Саша Петровић <salepetronije@gmail.com>, 2015,2017
 msgid ""
 msgstr ""
-"Project-Id-Version: Xfwm4\n"
+"Project-Id-Version: MothWm\n"
 "Report-Msgid-Bugs-To: https://gitlab.xfce.org/\n"
 "POT-Creation-Date: 2024-03-26 00:55+0100\n"
 "PO-Revision-Date: 2013-07-02 20:22+0000\n"
 "Last-Translator: Саша Петровић <salepetronije@gmail.com>, 2012,2014-2017,2019\n"
-"Language-Team: Serbian (http://app.transifex.com/xfce/xfwm4/language/sr/)\n"
+"Language-Team: Serbian (http://app.transifex.com/xfce/moth-wm/language/sr/)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -41,25 +41,25 @@ msgstr "Утичница управника седнице"
 
 #: settings-dialogs/tweaks-settings.c:500
 #: settings-dialogs/workspace-settings.c:422
-#: settings-dialogs/xfwm4-settings.c:240
+#: settings-dialogs/moth-wm-settings.c:240
 msgid "SOCKET ID"
 msgstr "ЛБ УТИЧНИЦЕ"
 
 #: settings-dialogs/tweaks-settings.c:501
 #: settings-dialogs/workspace-settings.c:423
-#: settings-dialogs/xfwm4-settings.c:242
+#: settings-dialogs/moth-wm-settings.c:242
 msgid "Version information"
 msgstr "Подаци о издању"
 
 #: settings-dialogs/tweaks-settings.c:517
 #: settings-dialogs/workspace-settings.c:440
-#: settings-dialogs/xfwm4-settings.c:869
+#: settings-dialogs/moth-wm-settings.c:869
 msgid "."
 msgstr "."
 
 #: settings-dialogs/tweaks-settings.c:521
 #: settings-dialogs/workspace-settings.c:444
-#: settings-dialogs/xfwm4-settings.c:873
+#: settings-dialogs/moth-wm-settings.c:873
 #, c-format
 msgid ""
 "%s: %s\n"
@@ -77,12 +77,12 @@ msgid "Workspace Name"
 msgstr "Назив радног простора"
 
 #: settings-dialogs/workspace-settings.c:422
-#: settings-dialogs/xfwm4-settings.c:240
+#: settings-dialogs/moth-wm-settings.c:240
 msgid "Settings manager socket"
 msgstr "Утичница управника поставки"
 
 #: settings-dialogs/xfce-wm-settings.desktop.in:4
-#: settings-dialogs/xfwm4-dialog.glade:61
+#: settings-dialogs/moth-wm-dialog.glade:61
 msgid "Window Manager"
 msgstr "Управник прозора"
 
@@ -99,7 +99,7 @@ msgid ""
 msgstr "прозори;управљање;поставке;подешавања;теме;изглед;украси;наслов;словолик;дугмад;изборник;умањи;увећај;смотај;распоред;тастатура;пречице;жижа;шкљоцање;приказ;екран;радни простри;ивице;угао;кутак;сакриј садржај;помери;премести;промени величину;двоклик;"
 
 #: settings-dialogs/xfce-wmtweaks-settings.desktop.in:4
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:54
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:54
 msgid "Window Manager Tweaks"
 msgstr "Лицкања управника прозора"
 
@@ -115,7 +115,7 @@ msgid ""
 msgstr "прозори;понашање;поставке;подешавања;кружење;круг;промена;жижа;издизање;приступачност;дугме;превлачење;премештање;сакриј;оквир;насловна трака;увећани;наслов;плоча;ивица;врући кутак;шкљоцање;точкић миша;смотавање;радни простори;смештај;слагање приказа;омогући;онемогући;сене;украшавање;прозирност;провидност;промени величину;преглед;компиз;прелаз;"
 
 #: settings-dialogs/xfce-workspaces-settings.desktop.in:4
-#: settings-dialogs/xfwm4-workspace-dialog.glade:44
+#: settings-dialogs/moth-wm-workspace-dialog.glade:44
 msgid "Workspaces"
 msgstr "Радни простори"
 
@@ -129,544 +129,544 @@ msgid ""
 "desktops;number;windows;screen;margins;"
 msgstr "радни простори;поставке;подешавања;нестварни простори;број;прозор;екран;ивице;"
 
-#: settings-dialogs/xfwm4-dialog.glade:77
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:71
-#: settings-dialogs/xfwm4-workspace-dialog.glade:416
+#: settings-dialogs/moth-wm-dialog.glade:77
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:71
+#: settings-dialogs/moth-wm-workspace-dialog.glade:416
 msgid "_Help"
 msgstr "_Помоћ"
 
 #. ----------------------------------------------
-#: settings-dialogs/xfwm4-dialog.glade:94
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:88
-#: settings-dialogs/xfwm4-workspace-dialog.glade:433 src/menu.c:73
+#: settings-dialogs/moth-wm-dialog.glade:94
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:88
+#: settings-dialogs/moth-wm-workspace-dialog.glade:433 src/menu.c:73
 msgid "_Close"
 msgstr "_Затвори"
 
-#: settings-dialogs/xfwm4-dialog.glade:163
+#: settings-dialogs/moth-wm-dialog.glade:163
 msgid "<b>The_me</b>"
 msgstr "<b>_Тема</b>"
 
-#: settings-dialogs/xfwm4-dialog.glade:208
+#: settings-dialogs/moth-wm-dialog.glade:208
 msgid "<b>Title fon_t</b>"
 msgstr "<b>Словни _лик наслова</b>"
 
-#: settings-dialogs/xfwm4-dialog.glade:246
+#: settings-dialogs/moth-wm-dialog.glade:246
 msgid "<b>Title _alignment</b>"
 msgstr "<b>Поравнање _наслова</b>"
 
-#: settings-dialogs/xfwm4-dialog.glade:283
+#: settings-dialogs/moth-wm-dialog.glade:283
 msgid "Click and drag the buttons to change the layout"
 msgstr "Кликните и превуците дугмад за промену распореда"
 
-#: settings-dialogs/xfwm4-dialog.glade:309
+#: settings-dialogs/moth-wm-dialog.glade:309
 msgid "Title"
 msgstr "Наслов"
 
-#: settings-dialogs/xfwm4-dialog.glade:314
+#: settings-dialogs/moth-wm-dialog.glade:314
 msgid "The window title cannot be removed"
 msgstr "Наслов прозора се не може уклонити"
 
-#: settings-dialogs/xfwm4-dialog.glade:330
+#: settings-dialogs/moth-wm-dialog.glade:330
 msgid "Active"
 msgstr "Радни"
 
-#: settings-dialogs/xfwm4-dialog.glade:363
+#: settings-dialogs/moth-wm-dialog.glade:363
 msgid "Menu"
 msgstr "Изборник"
 
-#: settings-dialogs/xfwm4-dialog.glade:384
+#: settings-dialogs/moth-wm-dialog.glade:384
 msgid "Stick"
 msgstr "Залепи"
 
-#: settings-dialogs/xfwm4-dialog.glade:405
+#: settings-dialogs/moth-wm-dialog.glade:405
 msgid "Shade"
 msgstr "Смотај"
 
-#: settings-dialogs/xfwm4-dialog.glade:426
+#: settings-dialogs/moth-wm-dialog.glade:426
 msgid "Minimize"
 msgstr "Умањи"
 
-#: settings-dialogs/xfwm4-dialog.glade:447
+#: settings-dialogs/moth-wm-dialog.glade:447
 msgid "Maximize"
 msgstr "Увећај"
 
-#: settings-dialogs/xfwm4-dialog.glade:468
+#: settings-dialogs/moth-wm-dialog.glade:468
 msgid "Close"
 msgstr "Затвори"
 
-#: settings-dialogs/xfwm4-dialog.glade:491
+#: settings-dialogs/moth-wm-dialog.glade:491
 msgid "Hidden"
 msgstr "Скривен"
 
-#: settings-dialogs/xfwm4-dialog.glade:510
+#: settings-dialogs/moth-wm-dialog.glade:510
 msgid "<b>Button layout</b>"
 msgstr "<b>Распоред дугмади</b>"
 
-#: settings-dialogs/xfwm4-dialog.glade:534
+#: settings-dialogs/moth-wm-dialog.glade:534
 msgid "_Style"
 msgstr "_Начин"
 
-#: settings-dialogs/xfwm4-dialog.glade:553
+#: settings-dialogs/moth-wm-dialog.glade:553
 msgid "Define shortcuts to perform _window manager actions:"
 msgstr "Одредите пречице за извођење радњи _управника прозора:"
 
-#: settings-dialogs/xfwm4-dialog.glade:613
+#: settings-dialogs/moth-wm-dialog.glade:613
 msgid "_Edit"
 msgstr "_Уреди"
 
-#: settings-dialogs/xfwm4-dialog.glade:629
+#: settings-dialogs/moth-wm-dialog.glade:629
 msgid "_Clear"
 msgstr "_Очисти"
 
-#: settings-dialogs/xfwm4-dialog.glade:645
+#: settings-dialogs/moth-wm-dialog.glade:645
 msgid "_Reset to Defaults"
 msgstr "_Врати на подразумевано"
 
-#: settings-dialogs/xfwm4-dialog.glade:679
+#: settings-dialogs/moth-wm-dialog.glade:679
 msgid "_Keyboard"
 msgstr "Та_статура"
 
-#: settings-dialogs/xfwm4-dialog.glade:722
+#: settings-dialogs/moth-wm-dialog.glade:722
 msgid "Click to foc_us"
 msgstr "Кли_к за жижу"
 
-#: settings-dialogs/xfwm4-dialog.glade:738
+#: settings-dialogs/moth-wm-dialog.glade:738
 msgid "Focus follows _mouse"
 msgstr "Жижа прати _миша"
 
-#: settings-dialogs/xfwm4-dialog.glade:765
+#: settings-dialogs/moth-wm-dialog.glade:765
 msgid "_Delay before window receives focus:"
 msgstr "_Кашњење пре пријема прозора у жижу:"
 
 #. Focus delay
 #. Raise focus delay
-#: settings-dialogs/xfwm4-dialog.glade:791
-#: settings-dialogs/xfwm4-dialog.glade:967
+#: settings-dialogs/moth-wm-dialog.glade:791
+#: settings-dialogs/moth-wm-dialog.glade:967
 msgid "<i>Short</i>"
 msgstr "<i>Кратко</i>"
 
 #. Focus delay
 #. Raise focus delay
-#: settings-dialogs/xfwm4-dialog.glade:818
-#: settings-dialogs/xfwm4-dialog.glade:994
+#: settings-dialogs/moth-wm-dialog.glade:818
+#: settings-dialogs/moth-wm-dialog.glade:994
 msgid "<i>Long</i>"
 msgstr "<i>Дуго</i>"
 
-#: settings-dialogs/xfwm4-dialog.glade:844
+#: settings-dialogs/moth-wm-dialog.glade:844
 msgid "<b>Focus model</b>"
 msgstr "<b>Начин жиже</b>"
 
-#: settings-dialogs/xfwm4-dialog.glade:870
+#: settings-dialogs/moth-wm-dialog.glade:870
 msgid "Automatically give focus to _newly created windows"
 msgstr "Сам постави у жижу _новостворене прозоре"
 
-#: settings-dialogs/xfwm4-dialog.glade:885
+#: settings-dialogs/moth-wm-dialog.glade:885
 msgid "<b>New window focus</b>"
 msgstr "<b>Жижа новог прозора</b>"
 
-#: settings-dialogs/xfwm4-dialog.glade:917
+#: settings-dialogs/moth-wm-dialog.glade:917
 msgid "Automatically _raise windows when they receive focus"
 msgstr "Сам _издигни прозоре када буду у жижи"
 
-#: settings-dialogs/xfwm4-dialog.glade:942
+#: settings-dialogs/moth-wm-dialog.glade:942
 msgid "Delay _before raising focused window:"
 msgstr "Кашњење _пре издизања прозора у жижи:"
 
-#: settings-dialogs/xfwm4-dialog.glade:1027
+#: settings-dialogs/moth-wm-dialog.glade:1027
 msgid "<b>Raise on focus</b>"
 msgstr "<b>Издигни на жижу</b>"
 
-#: settings-dialogs/xfwm4-dialog.glade:1053
+#: settings-dialogs/moth-wm-dialog.glade:1053
 msgid "Raise window when clicking _inside application window"
 msgstr "Издигни прозор при клику _унутар прозора програма"
 
-#: settings-dialogs/xfwm4-dialog.glade:1068
+#: settings-dialogs/moth-wm-dialog.glade:1068
 msgid "<b>Raise on click</b>"
 msgstr "<b>Издигни на клик</b>"
 
-#: settings-dialogs/xfwm4-dialog.glade:1088
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:397
+#: settings-dialogs/moth-wm-dialog.glade:1088
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:397
 msgid "_Focus"
 msgstr "_Жижа"
 
-#: settings-dialogs/xfwm4-dialog.glade:1129
+#: settings-dialogs/moth-wm-dialog.glade:1129
 msgid "To screen _borders"
 msgstr "На _ивице екрана"
 
-#: settings-dialogs/xfwm4-dialog.glade:1145
+#: settings-dialogs/moth-wm-dialog.glade:1145
 msgid "To other _windows"
 msgstr "На други прозор"
 
-#: settings-dialogs/xfwm4-dialog.glade:1177
+#: settings-dialogs/moth-wm-dialog.glade:1177
 msgid "Dis_tance:"
 msgstr "Рас_тојање:"
 
 #. Snapping distance
 #. Edge resistance
 #. Smart placement size
-#: settings-dialogs/xfwm4-dialog.glade:1202
-#: settings-dialogs/xfwm4-dialog.glade:1374
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:722
+#: settings-dialogs/moth-wm-dialog.glade:1202
+#: settings-dialogs/moth-wm-dialog.glade:1374
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:722
 msgid "<i>Small</i>"
 msgstr "<i>Мало</i>"
 
 #. Snapping distance
 #. Edge resistance
-#: settings-dialogs/xfwm4-dialog.glade:1230
-#: settings-dialogs/xfwm4-dialog.glade:1402
+#: settings-dialogs/moth-wm-dialog.glade:1230
+#: settings-dialogs/moth-wm-dialog.glade:1402
 msgid "<i>Wide</i>"
 msgstr "<i>Велико</i>"
 
-#: settings-dialogs/xfwm4-dialog.glade:1263
+#: settings-dialogs/moth-wm-dialog.glade:1263
 msgid "<b>Windows snapping</b>"
 msgstr "<b>Пријањање прозора</b>"
 
-#: settings-dialogs/xfwm4-dialog.glade:1300
+#: settings-dialogs/moth-wm-dialog.glade:1300
 msgid "With the mouse _pointer"
 msgstr "Са _показивачем миша"
 
-#: settings-dialogs/xfwm4-dialog.glade:1316
+#: settings-dialogs/moth-wm-dialog.glade:1316
 msgid "With a _dragged window"
 msgstr "Са прозором којег вучете"
 
-#: settings-dialogs/xfwm4-dialog.glade:1348
+#: settings-dialogs/moth-wm-dialog.glade:1348
 msgid "_Edge resistance:"
 msgstr "Отпор _ивице:"
 
-#: settings-dialogs/xfwm4-dialog.glade:1435
+#: settings-dialogs/moth-wm-dialog.glade:1435
 msgid "<b>Wrap workspaces when reaching the screen edge</b>"
 msgstr "<b>Преломи радне просторе кад показивач досегне ивицу екрана</b>"
 
-#: settings-dialogs/xfwm4-dialog.glade:1466
+#: settings-dialogs/moth-wm-dialog.glade:1466
 msgid "When _moving"
 msgstr "Приликом _померања"
 
-#: settings-dialogs/xfwm4-dialog.glade:1482
+#: settings-dialogs/moth-wm-dialog.glade:1482
 msgid "When _resizing"
 msgstr "Приликом _промене величине"
 
-#: settings-dialogs/xfwm4-dialog.glade:1504
+#: settings-dialogs/moth-wm-dialog.glade:1504
 msgid "<b>Hide content of windows</b>"
 msgstr "<b>Сакриј садржај прозора</b>"
 
-#: settings-dialogs/xfwm4-dialog.glade:1532
+#: settings-dialogs/moth-wm-dialog.glade:1532
 msgid "The action to perform when the title-bar is double-clicked"
 msgstr "Радња која се извршава кад се двокликне на наслов прозора"
 
-#: settings-dialogs/xfwm4-dialog.glade:1541
+#: settings-dialogs/moth-wm-dialog.glade:1541
 msgid "<b>Double click _action</b>"
 msgstr "<b>_Радња двоклика</b>"
 
-#: settings-dialogs/xfwm4-dialog.glade:1563
+#: settings-dialogs/moth-wm-dialog.glade:1563
 msgid "Ad_vanced"
 msgstr "На_предно"
 
-#: settings-dialogs/xfwm4-settings.c:218
+#: settings-dialogs/moth-wm-settings.c:218
 msgid "Shade window"
 msgstr "Смотај прозор"
 
-#: settings-dialogs/xfwm4-settings.c:219
+#: settings-dialogs/moth-wm-settings.c:219
 msgid "Hide window"
 msgstr "Сакриј прозор"
 
-#: settings-dialogs/xfwm4-settings.c:220
+#: settings-dialogs/moth-wm-settings.c:220
 msgid "Maximize window"
 msgstr "Увећај прозор"
 
-#: settings-dialogs/xfwm4-settings.c:221
+#: settings-dialogs/moth-wm-settings.c:221
 msgid "Fill window"
 msgstr "Попуни прозор"
 
-#: settings-dialogs/xfwm4-settings.c:222
+#: settings-dialogs/moth-wm-settings.c:222
 msgid "Always on top"
 msgstr "Увек на _врху"
 
-#: settings-dialogs/xfwm4-settings.c:223
+#: settings-dialogs/moth-wm-settings.c:223
 msgid "Nothing"
 msgstr "Ништа"
 
-#: settings-dialogs/xfwm4-settings.c:228
+#: settings-dialogs/moth-wm-settings.c:228
 msgid "Left"
 msgstr "Лево"
 
-#: settings-dialogs/xfwm4-settings.c:229
+#: settings-dialogs/moth-wm-settings.c:229
 msgid "Center"
 msgstr "По средини"
 
-#: settings-dialogs/xfwm4-settings.c:230
+#: settings-dialogs/moth-wm-settings.c:230
 msgid "Right"
 msgstr "Десно"
 
-#: settings-dialogs/xfwm4-settings.c:346
+#: settings-dialogs/moth-wm-settings.c:346
 msgid "Theme"
 msgstr "Тема"
 
-#: settings-dialogs/xfwm4-settings.c:496
+#: settings-dialogs/moth-wm-settings.c:496
 msgid "Action"
 msgstr "Радња"
 
-#: settings-dialogs/xfwm4-settings.c:503
+#: settings-dialogs/moth-wm-settings.c:503
 msgid "Shortcut"
 msgstr "Пречица"
 
-#: settings-dialogs/xfwm4-settings.c:898
+#: settings-dialogs/moth-wm-settings.c:898
 #, c-format
 msgid "Failed to initialize xfconf. Reason: %s"
 msgstr "Нисам успео да покренем xfconf. Разлог: %s"
 
-#: settings-dialogs/xfwm4-settings.c:909
+#: settings-dialogs/moth-wm-settings.c:909
 msgid "Could not create the settings dialog."
 msgstr "Нисам успео да покренем прозор поставки."
 
-#: settings-dialogs/xfwm4-settings.c:1915
+#: settings-dialogs/moth-wm-settings.c:1915
 msgid ""
 "This will reset all shortcuts to their default values. Do you really want to"
 " do this?"
 msgstr "Ово ће поново поставити све пречице на њихове почетне вредности. Да ли стварно желите да то урадите?"
 
-#: settings-dialogs/xfwm4-settings.c:1917
+#: settings-dialogs/moth-wm-settings.c:1917
 msgid "Reset to Defaults"
 msgstr "Врати на подразумеване вредности"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:124
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:124
 msgid ""
 "S_kip windows that have \"skip pager\"\n"
 "or \"skip taskbar\" properties set"
 msgstr "_Прескочи прозоре који имају постављене особине \n„прескочи страничник“ или „прескочи траку задатака“"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:141
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:141
 msgid "Cycle _through minimized windows in most recently used order"
 msgstr "Мењај умањене прозоре према последњој употреби"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:157
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:157
 msgid "_Include hidden (i.e. iconified) windows"
 msgstr "_Укључи скривене (тј. умањене) прозоре"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:173
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:173
 msgid "Cycle _through windows on all workspaces"
 msgstr "Кружи _између прозора на свим радним просторима"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:189
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:189
 msgid "_Draw frame around selected window while cycling"
 msgstr "_Цртај оквир око означеног прозора приликом кружења"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:205
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:205
 msgid "_Raise windows while cycling"
 msgstr "Издигни прозор приликом кружења"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:221
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:221
 msgid "Cycle through windows in a _list"
 msgstr "Кружи између прозора са _списка"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:241
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:241
 msgid "C_ycling"
 msgstr "К_ружење"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:257
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:257
 msgid "Activate foc_us stealing prevention"
 msgstr "Укључи спречавање _крађе жиже"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:273
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:273
 msgid "Honor _standard ICCCM focus hint"
 msgstr "Поштуј _стандардни наговештај жиже ИЦЦЦМ"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:298
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:298
 msgid "When a window raises itself:"
 msgstr "Кад се прозор издиже:"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:321
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:321
 msgid "_Bring window on current workspace"
 msgstr "_Доведи прозор на тренутни радни простор"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:338
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:338
 msgid "Switch to win_dow's workspace"
 msgstr "Пређи на радни простор про_зора"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:356
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:356
 msgid "Do _nothing"
 msgstr "Не ради _ништа"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:423
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:423
 msgid "Key used to _grab and move windows:"
 msgstr "Дугме које се користи за _хватање и померање прозора:"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:453
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:453
 msgid "_Raise windows when any mouse button is pressed"
 msgstr "_Издигни прозоре кад је дугме миша притиснуто"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:469
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:469
 msgid "Hide frame of windows when ma_ximized"
 msgstr "Сакриј оквир прозора при уве_ћању"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:485
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:485
 msgid "Hide title of windows when maximized"
 msgstr "Сакриј наслове увећаних прозора"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:500
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:500
 msgid "Automatically _tile windows when moving toward the screen edge"
 msgstr "Самостално _поплочај прозоре при померању према ивици екрана"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:516
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:516
 msgid "Use _edge resistance instead of window snapping"
 msgstr "Користи одбојност _ивица уместо пријањања прозора"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:532
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:532
 msgid "Use mouse wheel on title bar to ro_ll up the window"
 msgstr "Користи точкић миша на насловној траци за смотавање прозора"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:548
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:548
 msgid "Notify of _urgency by making window's decoration blink"
 msgstr "Обавести о _важним догађајима чинећи украсе прозора трептавим"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:564
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:564
 msgid "Keep urgent windows _blinking repeatedly"
 msgstr "Држи важне прозоре у сталном _трептању"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:587
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:587
 msgid "_Accessibility"
 msgstr "_Приступачност"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:604
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:604
 msgid "Use the _mouse wheel on the desktop to switch workspaces"
 msgstr "Користи точкић _миша на радној површи за измену радних простора"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:620
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:620
 msgid ""
 "_Remember and recall previous workspace\n"
 "when switching via keyboard shortcuts"
 msgstr "_Запамти и позови претходни радни простор\nприликом промена помоћу пречица на тастатури"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:637
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:637
 msgid "Wrap workspaces depending on the actual desktop _layout"
 msgstr "Преломи радне просторе у зависности од тренутног _распореда радне површи"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:653
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:653
 msgid "Wrap workspaces when _the first or the last workspace is reached"
 msgstr "Преломи радне просторе кад је _први или последњи радни простор досегнут"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:676
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:676
 msgid "_Workspaces"
 msgstr "_Радни простори"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:696
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:696
 msgid "_Minimum size of windows to trigger smart placement:"
 msgstr "_Најмања величина прозора за окидање паметног смештаја:"
 
 #. Smart placement size
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:750
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:750
 msgid "<i>Large</i>"
 msgstr "<i>Велики</i>"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:779
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:779
 msgid "By default, place windows:"
 msgstr "Подразумевано, смести прозоре:"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:802
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:802
 msgid "At the c_enter of the screen"
 msgstr "На _средини екрана"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:818
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:818
 msgid "U_nder the mouse pointer"
 msgstr "Испод _показивача миша"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:859
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:859
 msgid "_Placement"
 msgstr "_Смештај"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:876
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:876
 msgid "_Enable display compositing"
 msgstr "_Омогући слагање приказа"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:917
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:917
 msgid "Display _fullscreen overlay windows directly"
 msgstr "Приказуј преклапање _целог екрана непосредно"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:933
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:933
 msgid "Show windows preview in place of icons when cycling"
 msgstr "Приказуј преглед прозора уместо сличица при кружењу"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:949
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:949
 msgid "Show shadows under pop_up windows"
 msgstr "Приказуј сене испод искачућ_их прозора"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:965
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:965
 msgid "Show shadows under _dock windows"
 msgstr "Приказуј _сене испод усидрених прозора"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:981
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:981
 msgid "Show shadows under _regular windows"
 msgstr "Приказуј сене испод _обичних прозора"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:997
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:997
 msgid "Zoom desktop with mouse wheel"
 msgstr "Приближи радну површ точкићем миша"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:1013
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:1013
 msgid "Zoom pointer along with the desktop"
 msgstr "Приближи показивач заједно са радном површи"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:1032
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:1032
 msgid "Opaci_ty of window decorations:"
 msgstr "Прозирност_ст украса прозора:"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:1057
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:1133
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:1209
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:1285
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:1361
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:1057
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:1133
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:1209
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:1285
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:1361
 msgid "<i>Transparent</i>"
 msgstr "<i>Прозирни</i>"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:1085
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:1161
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:1237
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:1313
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:1389
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:1085
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:1161
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:1237
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:1313
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:1389
 msgid "<i>Opaque</i>"
 msgstr "<i>Непрозирни</i>"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:1108
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:1108
 msgid "Opacity of _inactive windows:"
 msgstr "Прозирност не_радних прозора:"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:1184
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:1184
 msgid "Opacity of windows during _move:"
 msgstr "Прозирност прозора приликом _померања:"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:1260
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:1260
 msgid "Opacity of windows during resi_ze:"
 msgstr "Прозирност прозора приликом промене величи_не:"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:1336
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:1336
 msgid "Opacity of popup wi_ndows:"
 msgstr "Прозирност искачућих прозор_а:"
 
-#: settings-dialogs/xfwm4-tweaks-dialog.glade:1429
+#: settings-dialogs/moth-wm-tweaks-dialog.glade:1429
 msgid "C_ompositor"
 msgstr "С_лагач приказа"
 
-#: settings-dialogs/xfwm4-workspace-dialog.glade:90
+#: settings-dialogs/moth-wm-workspace-dialog.glade:90
 msgid "_Number of workspaces:"
 msgstr "_Број радних простора:"
 
-#: settings-dialogs/xfwm4-workspace-dialog.glade:126
+#: settings-dialogs/moth-wm-workspace-dialog.glade:126
 msgid "Layout"
 msgstr "Распоред"
 
-#: settings-dialogs/xfwm4-workspace-dialog.glade:174
+#: settings-dialogs/moth-wm-workspace-dialog.glade:174
 msgid "Names"
 msgstr "Називи"
 
-#: settings-dialogs/xfwm4-workspace-dialog.glade:194
+#: settings-dialogs/moth-wm-workspace-dialog.glade:194
 msgid "_General"
 msgstr "_Опште"
 
-#: settings-dialogs/xfwm4-workspace-dialog.glade:232
+#: settings-dialogs/moth-wm-workspace-dialog.glade:232
 msgid ""
 "Margins are areas on the edges of the screen where no window will be placed"
 msgstr "Ивице су области на крајевима екрана где ниједан прозор неће бити смештен"
 
-#: settings-dialogs/xfwm4-workspace-dialog.glade:393
+#: settings-dialogs/moth-wm-workspace-dialog.glade:393
 msgid "_Margins"
 msgstr "_Ивице"
 

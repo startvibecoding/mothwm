@@ -17,7 +17,7 @@
 
 
         xcompmgr - (c) 2003 Keith Packard
-        xfwm4    - (c) 2005-2011 Olivier Fourdan
+        moth-wm    - (c) 2005-2011 Olivier Fourdan
 
  */
 
@@ -55,9 +55,9 @@ Pixmap                   compositorGetWindowPixmapAtSize        (ScreenInfo *,
 void                     compositorHandleEvent                  (DisplayInfo *,
                                                                  XEvent *);
 void                     compositorZoomIn                       (ScreenInfo *,
-                                                                 XfwmEventButton *);
+                                                                 MothWmEventButton *);
 void                     compositorZoomOut                      (ScreenInfo *,
-                                                                 XfwmEventButton *);
+                                                                 MothWmEventButton *);
 void                     compositorInitDisplay                  (DisplayInfo *);
 gboolean                 compositorManageScreen                 (ScreenInfo *);
 void                     compositorUnmanageScreen               (ScreenInfo *);

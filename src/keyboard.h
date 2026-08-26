@@ -17,7 +17,7 @@
 
 
         oroborus - (c) 2001 Ken Lynch
-        xfwm4    - (c) 2002-2011 Olivier Fourdan
+        moth-wm    - (c) 2002-2011 Olivier Fourdan
 
  */
 
@@ -52,19 +52,19 @@ gboolean                 getModifierMap                         (const char *,
 void                     parseKeyString                         (Display *,
                                                                  MyKey *,
                                                                  const char *);
-gboolean                 grabKey                                (XfwmDevices *,
+gboolean                 grabKey                                (MothWmDevices *,
                                                                  Display *,
                                                                  MyKey *,
                                                                  Window);
-void                     ungrabKeys                             (XfwmDevices *,
+void                     ungrabKeys                             (MothWmDevices *,
                                                                  Display *,
                                                                  Window);
-gboolean                 grabButton                             (XfwmDevices *,
+gboolean                 grabButton                             (MothWmDevices *,
                                                                  Display *,
                                                                  guint,
                                                                  guint,
                                                                  Window);
-void                     ungrabButton                           (XfwmDevices *,
+void                     ungrabButton                           (MothWmDevices *,
                                                                  Display *,
                                                                  guint,
                                                                  guint,

@@ -17,7 +17,7 @@
 
 
         oroborus - (c) 2001 Ken Lynch
-        xfwm4    - (c) 2002-2011 Olivier Fourdan
+        moth-wm    - (c) 2002-2011 Olivier Fourdan
 
  */
 
@@ -34,6 +34,7 @@
 gboolean                 parseRc                                (const gchar *,
                                                                  const gchar *,
                                                                  Settings *);
+gchar                   *getUserConfigDir                      (void);
 const gchar             *getStringValue                         (const gchar *,
                                                                  Settings *);
 gint                     getIntValue                            (const gchar *,

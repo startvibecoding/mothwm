@@ -28,7 +28,7 @@
         XPM color substitution used by the themes to apply gtk+ colors.
 
         oroborus - (c) 2001 Ken Lynch
-        xfwm4    - (c) 2002-2011 Olivier Fourdan
+        moth-wm    - (c) 2002-2011 Olivier Fourdan
 
  */
 
@@ -323,9 +323,9 @@ out:
 }
 
 static const gchar *
-search_color_symbol (gchar *symbol, xfwmColorSymbol *color_sym)
+search_color_symbol (gchar *symbol, moth_wmColorSymbol *color_sym)
 {
-    xfwmColorSymbol *i;
+    moth_wmColorSymbol *i;
 
     i = color_sym;
     while (i && i->name)
@@ -349,7 +349,7 @@ safe_strncpy (char *dst, const char *src, size_t size)
 }
 
 static gchar *
-xpm_extract_color (const gchar *buffer, xfwmColorSymbol *color_sym)
+xpm_extract_color (const gchar *buffer, moth_wmColorSymbol *color_sym)
 {
     const gchar *p;
     gchar word[129], color[129], current_color[129];
@@ -525,7 +525,7 @@ file_buffer (enum buf_op op, gpointer handle)
 
 /* This function does all the work. */
 static GdkPixbuf *
-pixbuf_create_from_xpm (gpointer handle, xfwmColorSymbol *color_sym)
+pixbuf_create_from_xpm (gpointer handle, moth_wmColorSymbol *color_sym)
 {
     gchar pixel_str[32];
     const gchar *buffer;
@@ -686,7 +686,7 @@ pixbuf_create_from_xpm (gpointer handle, xfwmColorSymbol *color_sym)
 
 
 static GdkPixbuf *
-xpm_image_load (const char *filename, xfwmColorSymbol *color_sym)
+xpm_image_load (const char *filename, moth_wmColorSymbol *color_sym)
 {
     guchar buffer[1024];
     GdkPixbuf *pixbuf;
@@ -721,7 +721,7 @@ xpm_image_load (const char *filename, xfwmColorSymbol *color_sym)
 
 #ifdef HAVE_RENDER
 static void
-xfwmPixmapRefreshPict (xfwmPixmap * pm)
+moth_wmPixmapRefreshPict (moth_wmPixmap * pm)
 {
     ScreenInfo * screen_info;
     DisplayInfo *display_info;
@@ -755,7 +755,7 @@ xfwmPixmapRefreshPict (xfwmPixmap * pm)
 #endif
 
 static GdkPixbuf *
-xfwmPixmapCompose (GdkPixbuf *pixbuf, const gchar * dir, const gchar * file)
+moth_wmPixmapCompose (GdkPixbuf *pixbuf, const gchar * dir, const gchar * file)
 {
     GdkPixbuf *alpha;
     gchar *filepng;
@@ -814,7 +814,7 @@ xfwmPixmapCompose (GdkPixbuf *pixbuf, const gchar * dir, const gchar * file)
 }
 
 static gboolean
-xfwmPixmapDrawFromGdkPixbuf (xfwmPixmap * pm, GdkPixbuf *pixbuf)
+moth_wmPixmapDrawFromGdkPixbuf (moth_wmPixmap * pm, GdkPixbuf *pixbuf)
 {
     cairo_surface_t *dest_pixmap;
     cairo_surface_t *dest_bitmap;
@@ -831,7 +831,7 @@ xfwmPixmapDrawFromGdkPixbuf (xfwmPixmap * pm, GdkPixbuf *pixbuf)
     g_return_val_if_fail (pm->mask != None, FALSE);
     TRACE ("pixmap %p", pm);
 
-    dest_pixmap = xfwmPixmapCreateSurface (pm, FALSE);
+    dest_pixmap = moth_wmPixmapCreateSurface (pm, FALSE);
 
     if (!dest_pixmap)
     {
@@ -839,7 +839,7 @@ xfwmPixmapDrawFromGdkPixbuf (xfwmPixmap * pm, GdkPixbuf *pixbuf)
         return FALSE;
     }
 
-    dest_bitmap = xfwmPixmapCreateSurface (pm, TRUE);
+    dest_bitmap = moth_wmPixmapCreateSurface (pm, TRUE);
 
     if (!dest_bitmap)
     {
@@ -915,7 +915,7 @@ xfwmPixmapDrawFromGdkPixbuf (xfwmPixmap * pm, GdkPixbuf *pixbuf)
 }
 
 gboolean
-xfwmPixmapRenderGdkPixbuf (xfwmPixmap * pm, GdkPixbuf *pixbuf)
+moth_wmPixmapRenderGdkPixbuf (moth_wmPixmap * pm, GdkPixbuf *pixbuf)
 {
     GdkPixbuf *src;
     cairo_surface_t *surface;
@@ -929,7 +929,7 @@ xfwmPixmapRenderGdkPixbuf (xfwmPixmap * pm, GdkPixbuf *pixbuf)
     g_return_val_if_fail (pixbuf != NULL, FALSE);
     TRACE ("pixmap %p", pm);
 
-    surface = xfwmPixmapCreateSurface (pm, FALSE);
+    surface = moth_wmPixmapCreateSurface (pm, FALSE);
 
     if (!surface)
     {
@@ -964,7 +964,7 @@ xfwmPixmapRenderGdkPixbuf (xfwmPixmap * pm, GdkPixbuf *pixbuf)
 }
 
 gboolean
-xfwmPixmapLoad (ScreenInfo * screen_info, xfwmPixmap * pm, const gchar * dir, const gchar * file, xfwmColorSymbol * cs)
+moth_wmPixmapLoad (ScreenInfo * screen_info, moth_wmPixmap * pm, const gchar * dir, const gchar * file, moth_wmColorSymbol * cs)
 {
     gchar *filename;
     gchar *filexpm;
@@ -975,7 +975,7 @@ xfwmPixmapLoad (ScreenInfo * screen_info, xfwmPixmap * pm, const gchar * dir, co
     g_return_val_if_fail (file != NULL, FALSE);
     TRACE ("pixmap %p, dir %s, file %s", pm, dir, file);
 
-    xfwmPixmapInit (screen_info, pm);
+    moth_wmPixmapInit (screen_info, pm);
     /*
      * Always try to load the XPM first, using our own routine
      * that supports XPM color symbol susbstitution (used to
@@ -988,7 +988,7 @@ xfwmPixmapLoad (ScreenInfo * screen_info, xfwmPixmap * pm, const gchar * dir, co
     g_free (filename);
 
     /* Compose with other image formats, if any available. */
-    pixbuf = xfwmPixmapCompose (pixbuf, dir, file);
+    pixbuf = moth_wmPixmapCompose (pixbuf, dir, file);
     if (!pixbuf)
     {
         /*
@@ -998,13 +998,13 @@ xfwmPixmapLoad (ScreenInfo * screen_info, xfwmPixmap * pm, const gchar * dir, co
          */
         return FALSE;
     }
-    xfwmPixmapCreate (screen_info, pm,
+    moth_wmPixmapCreate (screen_info, pm,
                       gdk_pixbuf_get_width (pixbuf),
                       gdk_pixbuf_get_height (pixbuf));
-    xfwmPixmapDrawFromGdkPixbuf (pm, pixbuf);
+    moth_wmPixmapDrawFromGdkPixbuf (pm, pixbuf);
 
 #ifdef HAVE_RENDER
-    xfwmPixmapRefreshPict (pm);
+    moth_wmPixmapRefreshPict (pm);
 #endif
     g_object_unref (pixbuf);
 
@@ -1012,7 +1012,7 @@ xfwmPixmapLoad (ScreenInfo * screen_info, xfwmPixmap * pm, const gchar * dir, co
 }
 
 void
-xfwmPixmapCreate (ScreenInfo * screen_info, xfwmPixmap * pm,
+moth_wmPixmapCreate (ScreenInfo * screen_info, moth_wmPixmap * pm,
                   gint width, gint height)
 {
     g_return_if_fail (screen_info != NULL);
@@ -1020,7 +1020,7 @@ xfwmPixmapCreate (ScreenInfo * screen_info, xfwmPixmap * pm,
 
     if ((width < 1) || (height < 1))
     {
-        xfwmPixmapInit (screen_info, pm);
+        moth_wmPixmapInit (screen_info, pm);
     }
     else
     {
@@ -1041,7 +1041,7 @@ xfwmPixmapCreate (ScreenInfo * screen_info, xfwmPixmap * pm,
 }
 
 void
-xfwmPixmapInit (ScreenInfo * screen_info, xfwmPixmap * pm)
+moth_wmPixmapInit (ScreenInfo * screen_info, moth_wmPixmap * pm)
 {
     TRACE ("pixmap %p", pm);
 
@@ -1058,7 +1058,7 @@ xfwmPixmapInit (ScreenInfo * screen_info, xfwmPixmap * pm)
 }
 
 void
-xfwmPixmapFree (xfwmPixmap * pm)
+moth_wmPixmapFree (moth_wmPixmap * pm)
 {
 
     TRACE ("pixmap %p", pm);
@@ -1085,7 +1085,7 @@ xfwmPixmapFree (xfwmPixmap * pm)
 }
 
 gboolean
-xfwmPixmapNone (xfwmPixmap * pm)
+moth_wmPixmapNone (moth_wmPixmap * pm)
 {
     TRACE ("pixmap %p", pm);
 
@@ -1094,7 +1094,7 @@ xfwmPixmapNone (xfwmPixmap * pm)
 }
 
 static void
-xfwmPixmapFillRectangle (xfwmPixmap * src, xfwmPixmap * dst, gboolean bitmap,
+moth_wmPixmapFillRectangle (moth_wmPixmap * src, moth_wmPixmap * dst, gboolean bitmap,
                          int x, int y, int width, int height,
                          cairo_matrix_t * matrix, cairo_extend_t extend)
 {
@@ -1110,8 +1110,8 @@ xfwmPixmapFillRectangle (xfwmPixmap * src, xfwmPixmap * dst, gboolean bitmap,
         return;
     }
 
-    surface_src = xfwmPixmapCreateSurface (src, bitmap);
-    surface_dst = xfwmPixmapCreateSurface (dst, bitmap);
+    surface_src = moth_wmPixmapCreateSurface (src, bitmap);
+    surface_dst = moth_wmPixmapCreateSurface (dst, bitmap);
 
     pattern_src = cairo_pattern_create_for_surface (surface_src);
 
@@ -1138,7 +1138,7 @@ xfwmPixmapFillRectangle (xfwmPixmap * src, xfwmPixmap * dst, gboolean bitmap,
 }
 
 void
-xfwmPixmapFillCustom (xfwmPixmap * src, xfwmPixmap * dst,
+moth_wmPixmapFillCustom (moth_wmPixmap * src, moth_wmPixmap * dst,
                       gint x, gint y, gint width, gint height,
                       cairo_matrix_t * matrix, cairo_extend_t extend)
 {
@@ -1149,16 +1149,16 @@ xfwmPixmapFillCustom (xfwmPixmap * src, xfwmPixmap * dst,
         return;
     }
 
-    xfwmPixmapFillRectangle (src, dst, FALSE, x, y, width, height, matrix, extend);
-    xfwmPixmapFillRectangle (src, dst, TRUE, x, y, width, height, matrix, extend);
+    moth_wmPixmapFillRectangle (src, dst, FALSE, x, y, width, height, matrix, extend);
+    moth_wmPixmapFillRectangle (src, dst, TRUE, x, y, width, height, matrix, extend);
 
 #ifdef HAVE_RENDER
-    xfwmPixmapRefreshPict (dst);
+    moth_wmPixmapRefreshPict (dst);
 #endif
 }
 
 void
-xfwmPixmapFill (xfwmPixmap * src, xfwmPixmap * dst,
+moth_wmPixmapFill (moth_wmPixmap * src, moth_wmPixmap * dst,
                 gint x, gint y, gint width, gint height,
                 gboolean stretch_horz, gboolean stretch_vert)
 {
@@ -1182,22 +1182,22 @@ xfwmPixmapFill (xfwmPixmap * src, xfwmPixmap * dst,
         cairo_matrix_translate (&matrix, (double) -x, 0);
     }
 
-    xfwmPixmapFillCustom (src, dst, x, y, width, height,
+    moth_wmPixmapFillCustom (src, dst, x, y, width, height,
             &matrix, stretching ? CAIRO_EXTEND_NONE : CAIRO_EXTEND_REPEAT);
 }
 
 void
-xfwmPixmapDuplicate (xfwmPixmap * src, xfwmPixmap * dst)
+moth_wmPixmapDuplicate (moth_wmPixmap * src, moth_wmPixmap * dst)
 {
     g_return_if_fail (src != NULL);
     TRACE ("src %p, dst %p [%i×%i]", src, dst, src->width, src->height);
 
-    xfwmPixmapCreate (src->screen_info, dst, src->width, src->height);
-    xfwmPixmapFill (src, dst, 0, 0, src->width, src->height, FALSE, FALSE);
+    moth_wmPixmapCreate (src->screen_info, dst, src->width, src->height);
+    moth_wmPixmapFill (src, dst, 0, 0, src->width, src->height, FALSE, FALSE);
 }
 
 cairo_surface_t *
-xfwmPixmapCreateSurface (xfwmPixmap *pm, gboolean bitmap)
+moth_wmPixmapCreateSurface (moth_wmPixmap *pm, gboolean bitmap)
 {
     g_return_val_if_fail (pm != NULL, NULL);
 

@@ -15,7 +15,7 @@
         Foundation, Inc., Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
 
         oroborus - (c) 2001 Ken Lynch
-        xfwm4    - (c) 2002-2011 Olivier Fourdan
+        moth-wm    - (c) 2002-2011 Olivier Fourdan
 
         Definitions shared between the compositor and its rendering backends.
 
@@ -174,7 +174,7 @@ struct _CWindow
     /*
      * Client side regions, so the paint loop never has to ask the X server
      * what a window covers. Cached until the geometry, the shape or the
-     * opaque region changes, see xfwmGLInvalidateWindowRegions().
+     * opaque region changes, see moth_wmGLInvalidateWindowRegions().
      */
     cairo_region_t *gl_shape;
     cairo_region_t *gl_opaque;

@@ -16,7 +16,7 @@
         MA 02110-1301, USA.
 
 
-        xfwm4    - (c) 2002-2022 Olivier Fourdan
+        moth-wm    - (c) 2002-2022 Olivier Fourdan
 
  */
 
@@ -162,10 +162,10 @@ myDisplayInitAtoms (DisplayInfo *display_info)
         "WM_TAKE_FOCUS",
         "WM_TRANSIENT_FOR",
         "WM_WINDOW_ROLE",
-        "XFWM4_COMPOSITING_MANAGER",
-        "_XFWM4_RENDER_BACKEND",
-        "_XFWM4_VSYNC",
-        "XFWM4_TIMESTAMP_PROP",
+        "MOTH_WM_COMPOSITING_MANAGER",
+        "_MOTH_WM_RENDER_BACKEND",
+        "_MOTH_WM_VSYNC",
+        "MOTH_WM_TIMESTAMP_PROP",
         "_XROOTPMAP_ID",
         "_XSETROOT_ID",
         "_GTK_READ_RCFILES"
@@ -220,7 +220,7 @@ myDisplayInit (GdkDisplay *gdisplay)
         g_warning ("Some internal atoms were not properly created.");
     }
 
-    display->devices = xfwm_devices_new (gdisplay);
+    display->devices = moth_wm_devices_new (gdisplay);
 
     /* Test XShape extension support */
     major = 0;
@@ -717,7 +717,7 @@ myDisplayGetDefaultScreen (DisplayInfo *display)
 }
 
 guint32
-myDisplayUpdateCurrentTime (DisplayInfo *display, XfwmEvent *event)
+myDisplayUpdateCurrentTime (DisplayInfo *display, MothWmEvent *event)
 {
     guint32 timestamp;
     XEvent *xevent;
@@ -727,19 +727,19 @@ myDisplayUpdateCurrentTime (DisplayInfo *display, XfwmEvent *event)
     timestamp = (guint32) CurrentTime;
     switch (event->meta.type)
     {
-        case XFWM_EVENT_KEY:
+        case MOTH_WM_EVENT_KEY:
             timestamp = (guint32) event->key.time;
             break;
-        case XFWM_EVENT_BUTTON:
+        case MOTH_WM_EVENT_BUTTON:
             timestamp = (guint32) event->button.time;
             break;
-        case XFWM_EVENT_MOTION:
+        case MOTH_WM_EVENT_MOTION:
             timestamp = (guint32) event->motion.time;
             break;
-        case XFWM_EVENT_CROSSING:
+        case MOTH_WM_EVENT_CROSSING:
             timestamp = (guint32) event->crossing.time;
             break;
-        case XFWM_EVENT_XEVENT:
+        case MOTH_WM_EVENT_XEVENT:
             xevent = event->meta.xevent;
 
             switch (xevent->type)

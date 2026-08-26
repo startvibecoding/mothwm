@@ -17,7 +17,7 @@
 
 
         oroborus - (c) 2001 Ken Lynch
-        xfwm4    - (c) 2002-2015 Olivier Fourdan
+        moth-wm    - (c) 2002-2015 Olivier Fourdan
 
  */
 
@@ -38,7 +38,7 @@
 #include "event_filter.h"
 
 void                     initMenuEventWin                       (void);
-eventFilterStatus        xfwm4_event_filter                     (XfwmEvent *,
+eventFilterStatus        moth_wm_event_filter                     (MothWmEvent *,
                                                                  gpointer);
 void                     initPerScreenCallbacks                 (ScreenInfo *);
 void                     initPerDisplayCallbacks                (DisplayInfo *);

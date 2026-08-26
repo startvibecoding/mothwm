@@ -43,9 +43,9 @@
 #include <libxfce4ui/libxfce4ui.h>
 #include <xfconf/xfconf.h>
 
-#include <common/xfwm-common.h>
+#include <common/moth_wm-common.h>
 
-#include "xfwm4-tweaks-dialog_ui.h"
+#include "moth-wm-tweaks-dialog_ui.h"
 #include "range-debouncer.h"
 
 static Window opt_socket_id = 0;
@@ -163,8 +163,8 @@ cb_borderless_maximize_button_toggled (GtkToggleButton *toggle, GtkWidget *title
     gtk_widget_set_sensitive (titleless_maximize_check, gtk_toggle_button_get_active (toggle));
 }
 
-#define RENDER_BACKEND_PROP     "_XFWM4_RENDER_BACKEND"
-#define VSYNC_PROP              "_XFWM4_VSYNC"
+#define RENDER_BACKEND_PROP     "_MOTH_WM_RENDER_BACKEND"
+#define VSYNC_PROP              "_MOTH_WM_VSYNC"
 
 /* Looked up once, the filter below sees every root window event */
 static Atom render_backend_atom = None;
@@ -308,7 +308,9 @@ wm_tweaks_dialog_configure_widgets (GtkBuilder *builder)
     GtkTreeIter iter;
     GtkListStore *list_store;
     GtkCellRenderer *renderer;
-    XfconfChannel *xfwm4_channel = xfconf_channel_new ("xfwm4");
+    XfconfChannel *moth_wm_channel = xfconf_channel_new ("moth-wm");
+    g_signal_connect (moth_wm_channel, "property-changed",
+                      G_CALLBACK (moth_wm_settings_changed), NULL);
     gchar *easy_click = NULL;
     gchar *activate_action = NULL;
     gchar *default_placement = NULL;
@@ -379,7 +381,7 @@ wm_tweaks_dialog_configure_widgets (GtkBuilder *builder)
     /* Fill combo-box */
     list_store = gtk_list_store_new (1, G_TYPE_STRING);
 
-    easy_click = xfconf_channel_get_string (xfwm4_channel, "/general/easy_click", "Alt");
+    easy_click = xfconf_channel_get_string (moth_wm_channel, "/general/easy_click", "Alt");
     gtk_cell_layout_clear (GTK_CELL_LAYOUT (easy_click_combo_box));
     renderer = gtk_cell_renderer_text_new ();
     gtk_cell_layout_pack_start (GTK_CELL_LAYOUT (easy_click_combo_box), renderer, TRUE);
@@ -399,7 +401,7 @@ wm_tweaks_dialog_configure_widgets (GtkBuilder *builder)
     if (!modifier_set)
         gtk_combo_box_set_active (GTK_COMBO_BOX (easy_click_combo_box), 0);
 
-    activate_action = xfconf_channel_get_string (xfwm4_channel, "/general/activate_action", "bring");
+    activate_action = xfconf_channel_get_string (moth_wm_channel, "/general/activate_action", "bring");
     if (!strcmp (activate_action, "switch"))
     {
         gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (activate_action_bring_option), FALSE);
@@ -408,7 +410,7 @@ wm_tweaks_dialog_configure_widgets (GtkBuilder *builder)
     if (!strcmp (activate_action, "none"))
         gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (activate_action_none_option), TRUE);
 
-    default_placement = xfconf_channel_get_string (xfwm4_channel, "/general/placement_mode", "center");
+    default_placement = xfconf_channel_get_string (moth_wm_channel, "/general/placement_mode", "center");
     if (!strcmp (default_placement, "mouse"))
     {
         gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (placement_center_option), FALSE);
@@ -420,15 +422,15 @@ wm_tweaks_dialog_configure_widgets (GtkBuilder *builder)
     g_signal_connect (G_OBJECT (activate_action_bring_option),
                       "toggled",
                       G_CALLBACK (cb_activate_action_bring_radio_toggled),
-                      xfwm4_channel);
+                      moth_wm_channel);
     g_signal_connect (G_OBJECT (activate_action_switch_option),
                       "toggled",
                       G_CALLBACK (cb_activate_action_switch_radio_toggled),
-                      xfwm4_channel);
+                      moth_wm_channel);
     g_signal_connect (G_OBJECT (activate_action_none_option),
                       "toggled",
                       G_CALLBACK (cb_activate_action_none_radio_toggled),
-                      xfwm4_channel);
+                      moth_wm_channel);
     g_signal_connect (G_OBJECT (borderless_maximize_check),
                       "toggled",
                       G_CALLBACK (cb_borderless_maximize_button_toggled),
@@ -436,11 +438,11 @@ wm_tweaks_dialog_configure_widgets (GtkBuilder *builder)
     g_signal_connect (G_OBJECT (placement_center_option),
                       "toggled",
                       G_CALLBACK (cb_activate_placement_center_radio_toggled),
-                      xfwm4_channel);
+                      moth_wm_channel);
     g_signal_connect (G_OBJECT (placement_mouse_option),
                       "toggled",
                       G_CALLBACK (cb_activate_placement_mouse_radio_toggled),
-                      xfwm4_channel);
+                      moth_wm_channel);
     g_signal_connect (G_OBJECT (use_compositing_check),
                       "toggled",
                       G_CALLBACK (cb_use_compositing_check_button_toggled),
@@ -448,7 +450,7 @@ wm_tweaks_dialog_configure_widgets (GtkBuilder *builder)
     g_signal_connect (G_OBJECT (easy_click_combo_box),
                       "changed",
                       G_CALLBACK (cb_easy_click_combo_box_changed),
-                      xfwm4_channel);
+                      moth_wm_channel);
     g_signal_connect (G_OBJECT (urgent_blink),
                       "toggled",
                       G_CALLBACK (cb_urgent_blink_button_toggled),
@@ -456,79 +458,79 @@ wm_tweaks_dialog_configure_widgets (GtkBuilder *builder)
     g_signal_connect (G_OBJECT (tile_on_move_check),
                       "toggled",
                       G_CALLBACK (cb_tile_on_move_check_toggled),
-                      xfwm4_channel);
+                      moth_wm_channel);
 
     /* Bind easy properties */
     /* Cycling tab */
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/cycle_minimum",
                             G_TYPE_BOOLEAN,
                             (GObject *)cycle_minimum_check, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/cycle_minimized",
                             G_TYPE_BOOLEAN,
                             (GObject *)cycle_minimized_check, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/cycle_hidden",
                             G_TYPE_BOOLEAN,
                             (GObject *)cycle_hidden_check, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/cycle_workspaces",
                             G_TYPE_BOOLEAN,
                             (GObject *)cycle_workspaces_check, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/cycle_draw_frame",
                             G_TYPE_BOOLEAN,
                             (GObject *)cycle_draw_frame, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/cycle_raise",
                             G_TYPE_BOOLEAN,
                             (GObject *)cycle_raise, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/cycle_tabwin_mode",
                             G_TYPE_INT,
                             (GObject *)cycle_tabwin_mode, "active");
 
     /* Focus tab */
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/prevent_focus_stealing",
                             G_TYPE_BOOLEAN,
                             (GObject *)prevent_focus_stealing_check, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/focus_hint",
                             G_TYPE_BOOLEAN,
                             (GObject *)focus_hint_check, "active");
 
     /* Accessibility tab */
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/raise_with_any_button",
                             G_TYPE_BOOLEAN,
                             (GObject *)raise_with_any_button_check, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/borderless_maximize",
                             G_TYPE_BOOLEAN,
                             (GObject *)borderless_maximize_check, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/titleless_maximize",
                             G_TYPE_BOOLEAN,
                             (GObject *)titleless_maximize_check, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/tile_on_move",
                             G_TYPE_BOOLEAN,
                             (GObject *)tile_on_move_check, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/snap_resist",
                             G_TYPE_BOOLEAN,
                             (GObject *)snap_resist_check, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/urgent_blink",
                             G_TYPE_BOOLEAN,
                             (GObject *)urgent_blink, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/repeat_urgent_blink",
                             G_TYPE_BOOLEAN,
                             (GObject *)repeat_urgent_blink, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/mousewheel_rollup",
                             G_TYPE_BOOLEAN,
                             (GObject *)mousewheel_rollup, "active");
@@ -538,43 +540,43 @@ wm_tweaks_dialog_configure_widgets (GtkBuilder *builder)
                               gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (borderless_maximize_check)));
 
     /* Workspaces tab */
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/toggle_workspaces",
                             G_TYPE_BOOLEAN,
                             (GObject *)toggle_workspaces_check, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/scroll_workspaces",
                             G_TYPE_BOOLEAN,
                             (GObject *)scroll_workspaces_check, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/wrap_layout",
                             G_TYPE_BOOLEAN,
                             (GObject *)wrap_layout_check, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/wrap_cycle",
                             G_TYPE_BOOLEAN,
                             (GObject *)wrap_cycle_check, "active");
 
     /* Placement tab */
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/placement_ratio",
                             G_TYPE_INT,
                             (GObject *) gtk_range_get_adjustment (GTK_RANGE (placement_ratio_scale)), "value");
 
     /* Compositing tab */
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/use_compositing",
                             G_TYPE_BOOLEAN,
                             (GObject *)use_compositing_check, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/suspend_compositing_fullscreen",
                             G_TYPE_BOOLEAN,
                             (GObject *)suspend_compositing_fullscreen_check, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/use_gl_compositing",
                             G_TYPE_BOOLEAN,
                             (GObject *)use_gl_compositing_check, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/unredirect_overlays",
                             G_TYPE_BOOLEAN,
                             (GObject *)unredirect_overlays_check, "active");
@@ -587,47 +589,47 @@ wm_tweaks_dialog_configure_widgets (GtkBuilder *builder)
         gdk_window_add_filter (root_window, render_backend_filter, render_backend_label);
         update_render_backend_label (render_backend_label);
     }
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/cycle_preview",
                             G_TYPE_BOOLEAN,
                             (GObject *)cycle_preview_check, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/show_frame_shadow",
                             G_TYPE_BOOLEAN,
                             (GObject *)show_frame_shadow_check, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/show_popup_shadow",
                             G_TYPE_BOOLEAN,
                             (GObject *)show_popup_shadow_check, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/show_dock_shadow",
                             G_TYPE_BOOLEAN,
                             (GObject *)show_dock_shadow_check, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/zoom_desktop",
                             G_TYPE_BOOLEAN,
                             (GObject *)zoom_desktop_check, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/zoom_pointer",
                             G_TYPE_BOOLEAN,
                             (GObject *)zoom_pointer_check, "active");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/frame_opacity",
                             G_TYPE_INT,
                             (GObject *) range_debouncer_bind (GTK_RANGE (frame_opacity_scale)), "value");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/resize_opacity",
                             G_TYPE_INT,
                             (GObject *) range_debouncer_bind (GTK_RANGE (resize_opacity_scale)), "value");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/move_opacity",
                             G_TYPE_INT,
                             (GObject *) range_debouncer_bind (GTK_RANGE (move_opacity_scale)), "value");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/inactive_opacity",
                             G_TYPE_INT,
                             (GObject *) range_debouncer_bind (GTK_RANGE (inactive_opacity_scale)), "value");
-    xfconf_g_property_bind (xfwm4_channel,
+    xfconf_g_property_bind (moth_wm_channel,
                             "/general/popup_opacity",
                             G_TYPE_INT,
                             (GObject *) range_debouncer_bind (GTK_RANGE (popup_opacity_scale)), "value");
@@ -645,7 +647,7 @@ wm_tweaks_dialog_response (GtkWidget *dialog,
 {
     if (response_id == GTK_RESPONSE_HELP)
     {
-        xfce_dialog_show_help (GTK_WINDOW (dialog), "xfwm4",
+        xfce_dialog_show_help (GTK_WINDOW (dialog), "moth-wm",
                                "wmtweaks", NULL);
     }
     else
@@ -684,7 +686,7 @@ main (int argc, gchar **argv)
     }
 
     wm_name = gdk_x11_screen_get_window_manager_name (gdk_screen_get_default ());
-    if (G_UNLIKELY (g_ascii_strcasecmp (wm_name, "Xfwm4")))
+    if (G_UNLIKELY (g_ascii_strcasecmp (wm_name, "MothWm")))
     {
         g_print ("These settings cannot work with your current window manager (%s)\n", wm_name);
         return 1;
@@ -731,7 +733,7 @@ main (int argc, gchar **argv)
 
             /* Get plug child widget */
             plug_child = GTK_WIDGET (gtk_builder_get_object (builder, "plug-child"));
-            xfwm_widget_reparent (plug_child, plug);
+            moth_wm_widget_reparent (plug_child, plug);
             gtk_widget_show (plug_child);
 
             /* To prevent the settings dialog to be saved in the session */

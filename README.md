@@ -1,6 +1,6 @@
-# xfwm4-gl
+# moth-wm-gl
 
-`xfwm4-gl` is a fork of Xfce [xfwm4](https://gitlab.xfce.org/xfce/xfwm4) that
+`moth-wm-gl` is a fork of Xfce [xfwm4](https://gitlab.xfce.org/xfce/xfwm4) that
 adds OpenGL compositing. XRender, the original way, stays as a fallback.
 
 There is also a new option, on by default, that turns compositing off while a
@@ -37,11 +37,11 @@ OpenGL compositing is on by default; if the driver cannot do it, XRender is
 used instead.
 
 OpenGL talks to the driver through EGL by default, because it was the cheapest
-on the processor on every driver tested. `XFWM4_GL_BACKEND=glx` switches to
+on the processor on every driver tested. `MOTH_WM_GL_BACKEND=glx` switches to
 GLX, and if EGL cannot start, GLX takes over on its own.
 
 Only the parts of the screen that changed are painted, then the whole buffer
-is swapped, which the display hardware does for free. `XFWM4_GL_PRESENT` set
+is swapped, which the display hardware does for free. `MOTH_WM_GL_PRESENT` set
 to `copy` or `fbo` picks other ways of getting the frame on screen; they are
 for drivers that behave differently, not for everyday use.
 
@@ -61,19 +61,34 @@ To check which renderer is in use, open Window Manager Tweaks, Compositor tab:
   and Vulkan, others may tear. An application can ask never to be bypassed,
   which is what `mpv --x11-bypass-compositor=never` does.
 * **Display fullscreen overlay windows directly (default on)** — same as the
-  original `xfwm4`; it only gained a tooltip. It covers quite old games and
+  original `moth-wm`; it only gained a tooltip. It covers quite old games and
   players that bypass the window manager without saying anything.
 
 ## Usage
 
-All files keep the same names and paths as the original, so once installed the
-session loads it automatically.
+The project installs its own `moth-wm` executables, settings tools, configuration
+channel, icons, resources, and theme paths. Configure your session to start
+`moth-wm` after installation.
 
 To try it without installing, replace the running window manager:
 
-    ./path_to_new_build/src/xfwm4 --replace
+    ./path_to_new_build/src/moth-wm --replace
 
 ## Settings
+
+Moth-wm keeps its configuration independent from xfwm4:
+
+| Purpose | Path |
+| --- | --- |
+| System defaults | `$(sysconfdir)/moth-wm/defaults.conf` (normally `/usr/local/etc/moth-wm/defaults.conf`) |
+| User settings | `$XDG_CONFIG_HOME/moth-wm/settings.conf` (normally `~/.config/moth-wm/settings.conf`) |
+| User themes | `$XDG_CONFIG_HOME/moth-wm/themes/<theme>/moth-wm/` |
+| System themes | `$(datadir)/moth-wm/themes/<theme>/moth-wm/` |
+
+The settings applications use the independent `moth-wm` Xfconf channel for
+live updates and automatically synchronize its scalar options to
+`settings.conf`. The user file has final precedence, so it is safe to edit by
+hand and is never read from xfwm4's configuration directory.
 
 `/general/use_gl_compositing` turns the OpenGL renderer on and off. It takes
 effect immediately.
@@ -105,7 +120,7 @@ The OpenGL path is skipped, quietly and without breaking the session, if:
   instance
 * a colour depth the driver cannot hand over
 
-## Other changes to xfwm4
+## Other changes to moth-wm
 
 Everything this fork changes outside the OpenGL renderer, compared with
 [xfwm4](https://gitlab.xfce.org/xfce/xfwm4/) 4.20.0.
@@ -121,7 +136,7 @@ New features:
 * buttons in the title bar can light up under the pointer on a window that is
   not focused, from a new `inactive-prelight` image in the theme
 * any tool can read the current renderer and vsync mode by running
-  `xprop -root _XFWM4_RENDER_BACKEND _XFWM4_VSYNC`
+  `xprop -root _MOTH_WM_RENDER_BACKEND _MOTH_WM_VSYNC`
 
 Fixes:
 
@@ -134,7 +149,7 @@ Fixes:
 * the whole screen is drawn once when compositing starts, so nothing stale is
   left on it, and switching compositing off no longer risks a crash
 * resizing a window no longer stops dead for half a second the first time.
-  xfwm4 was asking programs to report their drawing in a way it never answered,
+  moth-wm was asking programs to report their drawing in a way it never answered,
   so they waited for a reply that never came
 * it now waits a tenth of a second, not half a second, for a program to draw
   while you resize it, and a program that is slow once keeps smooth resizing
@@ -147,8 +162,8 @@ Fixes:
 
 ## Requirements
 
-No new build dependency. `xfwm4` already builds against `libepoxy` for vsync
-and `xfwm4-gl` uses it for the OpenGL renderer too. It is optional upstream,
+No new build dependency. `moth-wm` already builds against `libepoxy` for vsync
+and `moth-wm-gl` uses it for the OpenGL renderer too. It is optional upstream,
 so check that the configure summary says `Epoxy support: yes`.
 
 At runtime the driver needs OpenGL 2.0 or newer, frame buffer objects, and the
@@ -160,5 +175,5 @@ VirtualBox and QEMU can use the OpenGL renderer as long as they have their
 
 ## License
 
-Same as `xfwm4`: GNU General Public License, version 2 or later. See
+Same as `moth-wm`: GNU General Public License, version 2 or later. See
 [COPYING](COPYING) for the full text.

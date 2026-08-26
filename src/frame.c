@@ -17,7 +17,7 @@
 
 
         oroborus - (c) 2001 Ken Lynch
-        xfwm4    - (c) 2002-2015 Olivier Fourdan
+        moth-wm    - (c) 2002-2015 Olivier Fourdan
 
  */
 
@@ -41,8 +41,8 @@
 
 typedef struct
 {
-    xfwmPixmap pm_title;
-    xfwmPixmap pm_sides[SIDE_COUNT];
+    moth_wmPixmap pm_title;
+    moth_wmPixmap pm_sides[SIDE_COUNT];
 } FramePixmap;
 
 static int
@@ -60,7 +60,7 @@ frameBorderTop (Client * c)
     g_return_val_if_fail (c != NULL, 0);
     TRACE ("client \"%s\" (0x%lx)", c->name, c->window);
 
-    if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_HAS_BORDER)
+    if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_HAS_BORDER)
         && !FLAG_TEST (c->flags, CLIENT_FLAG_FULLSCREEN)
         && FLAG_TEST_ALL (c->flags, CLIENT_FLAG_MAXIMIZED)
         && (c->screen_info->params->borderless_maximize))
@@ -81,7 +81,7 @@ frameCornerWidth (Client * c, int corner, int state)
     {
         return 0;
     }
-    if (!xfwmPixmapNone (&c->screen_info->corners_stretch[corner][state]))
+    if (!moth_wmPixmapNone (&c->screen_info->corners_stretch[corner][state]))
     {
         return c->screen_info->corners_stretch[corner][state].width;
     }
@@ -102,7 +102,7 @@ frameCornerHeight (Client * c, int corner, int state)
     {
         return 0;
     }
-    if (!xfwmPixmapNone (&c->screen_info->corners_stretch[corner][state]))
+    if (!moth_wmPixmapNone (&c->screen_info->corners_stretch[corner][state]))
     {
         return c->screen_info->corners_stretch[corner][state].height;
     }
@@ -127,7 +127,7 @@ frameButtonOffset (Client *c)
 }
 
 static void
-frameFillTitlePixmap (Client * c, int state, int part, int x, int w, int h, xfwmPixmap * title_pm, xfwmPixmap * top_pm)
+frameFillTitlePixmap (Client * c, int state, int part, int x, int w, int h, moth_wmPixmap * title_pm, moth_wmPixmap * top_pm)
 {
     ScreenInfo *screen_info;
 
@@ -138,15 +138,15 @@ frameFillTitlePixmap (Client * c, int state, int part, int x, int w, int h, xfwm
 
     screen_info = c->screen_info;
 
-    if (!xfwmPixmapNone(&screen_info->top[part][state]))
+    if (!moth_wmPixmapNone(&screen_info->top[part][state]))
     {
-        xfwmPixmapFill (&screen_info->top[part][state], top_pm, x, 0, w, h, FALSE, FALSE);
+        moth_wmPixmapFill (&screen_info->top[part][state], top_pm, x, 0, w, h, FALSE, FALSE);
     }
     else
     {
-        xfwmPixmapFill (&screen_info->title[part][state], top_pm, x, 0, w, h, FALSE, FALSE);
+        moth_wmPixmapFill (&screen_info->title[part][state], top_pm, x, 0, w, h, FALSE, FALSE);
     }
-    xfwmPixmapFill (&screen_info->title[part][state], title_pm, x, 0, w, frameDecorationTop(screen_info), FALSE, FALSE);
+    moth_wmPixmapFill (&screen_info->title[part][state], title_pm, x, 0, w, frameDecorationTop(screen_info), FALSE, FALSE);
 }
 
 static void
@@ -180,7 +180,7 @@ frameDrawTitleText (ScreenInfo * screen_info, cairo_t * cr, PangoLayout * layout
 }
 
 static void
-frameCreateTitlePixmap (Client * c, int state, int left, int right, xfwmPixmap * title_pm, xfwmPixmap * top_pm)
+frameCreateTitlePixmap (Client * c, int state, int left, int right, moth_wmPixmap * title_pm, moth_wmPixmap * top_pm)
 {
     ScreenInfo *screen_info;
     cairo_surface_t *surface;
@@ -255,7 +255,7 @@ frameCreateTitlePixmap (Client * c, int state, int left, int right, xfwmPixmap *
         title_y = MAX (0, frameDecorationTop(screen_info) - title_height);
     }
 
-    if (!xfwmPixmapNone(&screen_info->top[3][ACTIVE]))
+    if (!moth_wmPixmapNone(&screen_info->top[3][ACTIVE]))
     {
         top_height = screen_info->top[3][ACTIVE].height;
     }
@@ -332,16 +332,16 @@ frameCreateTitlePixmap (Client * c, int state, int left, int right, xfwmPixmap *
         }
     }
 
-    xfwmPixmapCreate (screen_info, top_pm, width, top_height);
-    xfwmPixmapCreate (screen_info, title_pm, width, frameDecorationTop(screen_info));
+    moth_wmPixmapCreate (screen_info, top_pm, width, top_height);
+    moth_wmPixmapCreate (screen_info, title_pm, width, frameDecorationTop(screen_info));
 
-    surface = xfwmPixmapCreateSurface (title_pm, FALSE);
+    surface = moth_wmPixmapCreateSurface (title_pm, FALSE);
     cr = cairo_create (surface);
 
-    if (!xfwmPixmapNone (&screen_info->sides_stretch[SIDE_TOP][state]))
+    if (!moth_wmPixmapNone (&screen_info->sides_stretch[SIDE_TOP][state]))
     {
-        xfwmPixmapFill (&screen_info->sides_stretch[SIDE_TOP][state], top_pm, x, 0, width, top_height, TRUE, FALSE);
-        xfwmPixmapFill (&screen_info->sides_stretch[SIDE_TOP][state], title_pm, x, 0, width, frameDecorationTop (screen_info), TRUE, FALSE);
+        moth_wmPixmapFill (&screen_info->sides_stretch[SIDE_TOP][state], top_pm, x, 0, width, top_height, TRUE, FALSE);
+        moth_wmPixmapFill (&screen_info->sides_stretch[SIDE_TOP][state], title_pm, x, 0, width, frameDecorationTop (screen_info), TRUE, FALSE);
 
         title_x = hoffset + w1 + w2;
 
@@ -408,7 +408,7 @@ getButtonFromLetter (char chr, Client * c)
             }
             break;
         case 'C':
-            if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_HAS_CLOSE))
+            if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_HAS_CLOSE))
             {
                 b = CLOSE_BUTTON;
             }
@@ -423,13 +423,13 @@ getButtonFromLetter (char chr, Client * c)
             b = SHADE_BUTTON;
             break;
         case 'T':
-            if (FLAG_TEST_ALL (c->xfwm_flags, XFWM_FLAG_HAS_STICK | XFWM_FLAG_HAS_MENU))
+            if (FLAG_TEST_ALL (c->moth_wm_flags, MOTH_WM_FLAG_HAS_STICK | MOTH_WM_FLAG_HAS_MENU))
             {
                 b = STICK_BUTTON;
             }
             break;
         case 'O':
-            if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_HAS_MENU))
+            if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_HAS_MENU))
             {
                 b = MENU_BUTTON;
             }
@@ -461,7 +461,7 @@ getLetterFromButton (int i, Client * c)
             }
             break;
         case CLOSE_BUTTON:
-            if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_HAS_CLOSE))
+            if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_HAS_CLOSE))
             {
                 chr = 'C';
             }
@@ -476,13 +476,13 @@ getLetterFromButton (int i, Client * c)
             chr = 'S';
             break;
         case STICK_BUTTON:
-            if (FLAG_TEST_ALL (c->xfwm_flags, XFWM_FLAG_HAS_STICK | XFWM_FLAG_HAS_MENU))
+            if (FLAG_TEST_ALL (c->moth_wm_flags, MOTH_WM_FLAG_HAS_STICK | MOTH_WM_FLAG_HAS_MENU))
             {
                 chr = 'T';
             }
             break;
         case MENU_BUTTON:
-            if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_HAS_MENU))
+            if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_HAS_MENU))
             {
                 chr = 'O';
             }
@@ -499,7 +499,7 @@ frameSetShape (Client * c, int state, FramePixmap * frame_pix, int button_x[BUTT
     ScreenInfo *screen_info;
     DisplayInfo *display_info;
     XRectangle rect;
-    xfwmPixmap *my_pixmap;
+    moth_wmPixmap *my_pixmap;
     int i;
 
     g_return_if_fail (c != NULL);
@@ -551,26 +551,26 @@ frameSetShape (Client * c, int state, FramePixmap * frame_pix, int button_x[BUTT
                            0, 0, frame_pix->pm_title.mask, ShapeSet);
         if (!FLAG_TEST (c->flags, CLIENT_FLAG_SHADED))
         {
-            if (xfwmWindowVisible (&c->sides[SIDE_LEFT]))
+            if (moth_wmWindowVisible (&c->sides[SIDE_LEFT]))
             {
                 XShapeCombineMask (display_info->dpy, MYWINDOW_XWINDOW (c->sides[SIDE_LEFT]),
                                    ShapeBounding, 0, 0, frame_pix->pm_sides[SIDE_LEFT].mask, ShapeSet);
             }
 
-            if (xfwmWindowVisible (&c->sides[SIDE_RIGHT]))
+            if (moth_wmWindowVisible (&c->sides[SIDE_RIGHT]))
             {
                 XShapeCombineMask (display_info->dpy, MYWINDOW_XWINDOW (c->sides[SIDE_RIGHT]),
                                    ShapeBounding, 0, 0, frame_pix->pm_sides[SIDE_RIGHT].mask, ShapeSet);
             }
         }
 
-        if (xfwmWindowVisible (&c->sides[SIDE_BOTTOM]))
+        if (moth_wmWindowVisible (&c->sides[SIDE_BOTTOM]))
         {
             XShapeCombineMask (display_info->dpy, MYWINDOW_XWINDOW (c->sides[SIDE_BOTTOM]),
                                ShapeBounding, 0, 0, frame_pix->pm_sides[SIDE_BOTTOM].mask, ShapeSet);
         }
 
-        if (xfwmWindowVisible (&c->sides[SIDE_TOP]))
+        if (moth_wmWindowVisible (&c->sides[SIDE_TOP]))
         {
             XShapeCombineMask (display_info->dpy, MYWINDOW_XWINDOW (c->sides[SIDE_TOP]),
                                ShapeBounding, 0, 0, frame_pix->pm_sides[SIDE_TOP].mask, ShapeSet);
@@ -578,9 +578,9 @@ frameSetShape (Client * c, int state, FramePixmap * frame_pix, int button_x[BUTT
 
         for (i = 0; i < CORNER_COUNT; i++)
         {
-            if (xfwmWindowVisible (&c->corners[i]))
+            if (moth_wmWindowVisible (&c->corners[i]))
             {
-                if (!xfwmPixmapNone (&screen_info->corners_stretch[i][state]))
+                if (!moth_wmPixmapNone (&screen_info->corners_stretch[i][state]))
                 {
                     XShapeCombineMask (display_info->dpy, MYWINDOW_XWINDOW (c->corners[i]),
                                        ShapeBounding, 0, 0, screen_info->corners_stretch[i][state].mask, ShapeSet);
@@ -595,7 +595,7 @@ frameSetShape (Client * c, int state, FramePixmap * frame_pix, int button_x[BUTT
 
         for (i = 0; i < BUTTON_COUNT; i++)
         {
-            if (xfwmWindowVisible (&c->buttons[i]))
+            if (moth_wmWindowVisible (&c->buttons[i]))
             {
                 my_pixmap = clientGetButtonPixmap (c, i, clientGetButtonState (c, i, state));
                 XShapeCombineMask (display_info->dpy, MYWINDOW_XWINDOW (c->buttons[i]),
@@ -603,7 +603,7 @@ frameSetShape (Client * c, int state, FramePixmap * frame_pix, int button_x[BUTT
             }
         }
 
-        if (xfwmWindowVisible (&c->corners[CORNER_TOP_LEFT]) &&
+        if (moth_wmWindowVisible (&c->corners[CORNER_TOP_LEFT]) &&
             (frameCornerHeight (c, CORNER_TOP_LEFT, state) > frameHeight (c) - frameBottom (c) + 1))
         {
             rect.x      = 0;
@@ -615,7 +615,7 @@ frameSetShape (Client * c, int state, FramePixmap * frame_pix, int button_x[BUTT
                                      ShapeBounding, 0, 0, &rect, 1, ShapeSubtract, 0);
         }
 
-        if (xfwmWindowVisible (&c->corners[CORNER_TOP_RIGHT]) &&
+        if (moth_wmWindowVisible (&c->corners[CORNER_TOP_RIGHT]) &&
             (frameCornerHeight (c, CORNER_TOP_RIGHT, state) > frameHeight (c) - frameBottom (c) + 1))
         {
             rect.x      = 0;
@@ -627,7 +627,7 @@ frameSetShape (Client * c, int state, FramePixmap * frame_pix, int button_x[BUTT
                                      ShapeBounding, 0, 0, &rect, 1, ShapeSubtract, 0);
         }
 
-        if (xfwmWindowVisible (&c->corners[CORNER_BOTTOM_LEFT]) &&
+        if (moth_wmWindowVisible (&c->corners[CORNER_BOTTOM_LEFT]) &&
             (frameCornerHeight (c, CORNER_BOTTOM_LEFT, state) > frameHeight (c) - frameTop (c) + 1))
         {
             rect.x      = 0;
@@ -639,7 +639,7 @@ frameSetShape (Client * c, int state, FramePixmap * frame_pix, int button_x[BUTT
                                      ShapeBounding, 0, 0, &rect, 1, ShapeSubtract, 0);
         }
 
-        if (xfwmWindowVisible (&c->corners[CORNER_BOTTOM_RIGHT]) &&
+        if (moth_wmWindowVisible (&c->corners[CORNER_BOTTOM_RIGHT]) &&
             (frameCornerHeight (c, CORNER_BOTTOM_RIGHT, state) > frameHeight (c) - frameTop (c) + 1))
         {
             rect.x      = 0;
@@ -653,34 +653,34 @@ frameSetShape (Client * c, int state, FramePixmap * frame_pix, int button_x[BUTT
 
         if (!FLAG_TEST (c->flags, CLIENT_FLAG_SHADED))
         {
-            if (xfwmWindowVisible (&c->sides[SIDE_LEFT]))
+            if (moth_wmWindowVisible (&c->sides[SIDE_LEFT]))
             {
                 XShapeCombineShape (display_info->dpy, screen_info->shape_win, ShapeBounding, 0, frameTop (c),
                                     MYWINDOW_XWINDOW (c->sides[SIDE_LEFT]), ShapeBounding, ShapeUnion);
             }
 
-            if (xfwmWindowVisible (&c->sides[SIDE_RIGHT]))
+            if (moth_wmWindowVisible (&c->sides[SIDE_RIGHT]))
             {
                 XShapeCombineShape (display_info->dpy, screen_info->shape_win, ShapeBounding, frameWidth (c) - frameRight (c), frameTop (c),
                                     MYWINDOW_XWINDOW (c->sides[SIDE_RIGHT]), ShapeBounding, ShapeUnion);
             }
         }
 
-        if (xfwmWindowVisible (&c->title))
+        if (moth_wmWindowVisible (&c->title))
         {
             XShapeCombineShape (display_info->dpy, screen_info->shape_win, ShapeBounding,
                                 frameCornerWidth (c, CORNER_TOP_LEFT, state), 0,
                                 MYWINDOW_XWINDOW (c->title), ShapeBounding, ShapeUnion);
         }
 
-        if (xfwmWindowVisible (&c->corners[CORNER_TOP_LEFT]))
+        if (moth_wmWindowVisible (&c->corners[CORNER_TOP_LEFT]))
         {
 
             XShapeCombineShape (display_info->dpy, screen_info->shape_win, ShapeBounding, 0, 0,
                                 MYWINDOW_XWINDOW (c->corners[CORNER_TOP_LEFT]), ShapeBounding, ShapeUnion);
         }
 
-        if (xfwmWindowVisible (&c->sides[SIDE_BOTTOM]))
+        if (moth_wmWindowVisible (&c->sides[SIDE_BOTTOM]))
         {
             XShapeCombineShape (display_info->dpy, screen_info->shape_win, ShapeBounding,
                                 frameCornerWidth (c, CORNER_BOTTOM_LEFT, state),
@@ -688,7 +688,7 @@ frameSetShape (Client * c, int state, FramePixmap * frame_pix, int button_x[BUTT
                                 MYWINDOW_XWINDOW (c->sides[SIDE_BOTTOM]), ShapeBounding, ShapeUnion);
         }
 
-        if (xfwmWindowVisible (&c->sides[SIDE_TOP]))
+        if (moth_wmWindowVisible (&c->sides[SIDE_TOP]))
         {
             XShapeCombineShape (display_info->dpy, screen_info->shape_win, ShapeBounding,
                                 frameCornerWidth (c, CORNER_BOTTOM_LEFT, state),
@@ -696,14 +696,14 @@ frameSetShape (Client * c, int state, FramePixmap * frame_pix, int button_x[BUTT
                                 MYWINDOW_XWINDOW (c->sides[SIDE_TOP]), ShapeBounding, ShapeUnion);
         }
 
-        if (xfwmWindowVisible (&c->corners[CORNER_BOTTOM_LEFT]))
+        if (moth_wmWindowVisible (&c->corners[CORNER_BOTTOM_LEFT]))
         {
             XShapeCombineShape (display_info->dpy, screen_info->shape_win, ShapeBounding, 0,
                                 frameHeight (c) - frameCornerHeight (c, CORNER_BOTTOM_LEFT, state),
                                 MYWINDOW_XWINDOW (c->corners[CORNER_BOTTOM_LEFT]), ShapeBounding, ShapeUnion);
         }
 
-        if (xfwmWindowVisible (&c->corners[CORNER_BOTTOM_RIGHT]))
+        if (moth_wmWindowVisible (&c->corners[CORNER_BOTTOM_RIGHT]))
         {
             XShapeCombineShape (display_info->dpy, screen_info->shape_win, ShapeBounding,
                                 frameWidth (c) - frameCornerWidth (c, CORNER_BOTTOM_RIGHT, state),
@@ -711,7 +711,7 @@ frameSetShape (Client * c, int state, FramePixmap * frame_pix, int button_x[BUTT
                                 MYWINDOW_XWINDOW (c->corners[CORNER_BOTTOM_RIGHT]), ShapeBounding, ShapeUnion);
         }
 
-        if (xfwmWindowVisible (&c->corners[CORNER_TOP_RIGHT]))
+        if (moth_wmWindowVisible (&c->corners[CORNER_TOP_RIGHT]))
         {
             XShapeCombineShape (display_info->dpy, screen_info->shape_win, ShapeBounding,
                                 frameWidth (c) - frameCornerWidth (c, CORNER_TOP_RIGHT, state),
@@ -720,7 +720,7 @@ frameSetShape (Client * c, int state, FramePixmap * frame_pix, int button_x[BUTT
 
         for (i = 0; i < BUTTON_COUNT; i++)
         {
-            if (xfwmWindowVisible (&c->buttons[i]))
+            if (moth_wmWindowVisible (&c->buttons[i]))
             {
                 XShapeCombineShape (display_info->dpy, screen_info->shape_win, ShapeBounding, button_x[i],
                                     (frameTop (c) - screen_info->buttons[i][state].height + 1) / 2,
@@ -756,7 +756,7 @@ frameGetState (Client * c)
 
     TRACE ("\"%s\" is not the active window", c->name);
     if (FLAG_TEST (c->wm_flags, WM_FLAG_URGENT) &&
-        FLAG_TEST (c->xfwm_flags, XFWM_FLAG_SEEN_ACTIVE))
+        FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_SEEN_ACTIVE))
     {
         return ACTIVE;
     }
@@ -778,7 +778,7 @@ frameSetBackground (Client * c)
 {
     ScreenInfo *screen_info;
     DisplayInfo *display_info;
-    xfwmPixmap *tile;
+    moth_wmPixmap *tile;
     gint state;
 
     g_return_if_fail (c != NULL);
@@ -793,7 +793,7 @@ frameSetBackground (Client * c)
 
     state = frameGetState (c);
     tile = &screen_info->sides[SIDE_RIGHT][state];
-    if (xfwmPixmapNone (tile))
+    if (moth_wmPixmapNone (tile))
     {
         return;
     }
@@ -809,7 +809,7 @@ frameDrawWin (Client * c)
     ScreenInfo *screen_info;
     DisplayInfo *display_info;
     FramePixmap frame_pix;
-    xfwmPixmap *my_pixmap;
+    moth_wmPixmap *my_pixmap;
     gint state, x, button, left, right;
     gint top_width, bottom_width, left_height, right_height;
     gint button_x[BUTTON_COUNT];
@@ -834,25 +834,25 @@ frameDrawWin (Client * c)
     myDisplayErrorTrapPush (display_info);
 
     if ((state == INACTIVE)
-        && FLAG_TEST(c->xfwm_flags, XFWM_FLAG_DRAW_ACTIVE | XFWM_FLAG_FIRST_MAP))
+        && FLAG_TEST(c->moth_wm_flags, MOTH_WM_FLAG_DRAW_ACTIVE | MOTH_WM_FLAG_FIRST_MAP))
     {
         requires_clearing = TRUE;
-        FLAG_UNSET (c->xfwm_flags,  XFWM_FLAG_DRAW_ACTIVE);
+        FLAG_UNSET (c->moth_wm_flags,  MOTH_WM_FLAG_DRAW_ACTIVE);
     }
     else if ((state == ACTIVE)
-             && (!FLAG_TEST (c->xfwm_flags, XFWM_FLAG_DRAW_ACTIVE)
-                 || FLAG_TEST (c->xfwm_flags, XFWM_FLAG_FIRST_MAP)))
+             && (!FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_DRAW_ACTIVE)
+                 || FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_FIRST_MAP)))
     {
         requires_clearing = TRUE;
-        FLAG_SET (c->xfwm_flags,  XFWM_FLAG_DRAW_ACTIVE);
+        FLAG_SET (c->moth_wm_flags,  MOTH_WM_FLAG_DRAW_ACTIVE);
     }
     /* Flag clearance */
-    FLAG_UNSET (c->xfwm_flags,  XFWM_FLAG_FIRST_MAP);
+    FLAG_UNSET (c->moth_wm_flags,  MOTH_WM_FLAG_FIRST_MAP);
 
     /* Cache mgmt */
-    if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_NEEDS_REDRAW))
+    if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_NEEDS_REDRAW))
     {
-        FLAG_UNSET (c->xfwm_flags, XFWM_FLAG_NEEDS_REDRAW);
+        FLAG_UNSET (c->moth_wm_flags, MOTH_WM_FLAG_NEEDS_REDRAW);
         width_changed = TRUE;
         height_changed = TRUE;
         requires_clearing = TRUE;
@@ -879,13 +879,13 @@ frameDrawWin (Client * c)
             char b = getLetterFromButton (i, c);
             if ((!b) || !strchr (screen_info->params->button_layout, b))
             {
-                xfwmWindowHide (&c->buttons[i]);
+                moth_wmWindowHide (&c->buttons[i]);
             }
         }
 
         /* Update icon if present and using a stretched frame */
         if (strchr (screen_info->params->button_layout, getLetterFromButton(MENU_BUTTON, c)) &&
-            !xfwmPixmapNone (&screen_info->sides_stretch[SIDE_TOP][state]))
+            !moth_wmPixmapNone (&screen_info->sides_stretch[SIDE_TOP][state]))
         {
             clientUpdateIcon (c, TRUE);
         }
@@ -909,11 +909,11 @@ frameDrawWin (Client * c)
                 if (x + screen_info->buttons[button][state].width + screen_info->params->button_spacing < right)
                 {
                     my_pixmap = clientGetButtonPixmap (c, button, clientGetButtonState (c, button, state));
-                    if (!xfwmPixmapNone(my_pixmap))
+                    if (!moth_wmPixmapNone(my_pixmap))
                     {
-                        xfwmWindowSetBG (&c->buttons[button], my_pixmap);
+                        moth_wmWindowSetBG (&c->buttons[button], my_pixmap);
                     }
-                    xfwmWindowShow (&c->buttons[button], x,
+                    moth_wmWindowShow (&c->buttons[button], x,
                         ((frameDecorationTop(screen_info) - screen_info->buttons[button][state].height + 1) / 2) - frameBorderTop (c),
                         screen_info->buttons[button][state].width,
                         screen_info->buttons[button][state].height, TRUE);
@@ -923,7 +923,7 @@ frameDrawWin (Client * c)
                 }
                 else
                 {
-                    xfwmWindowHide (&c->buttons[button]);
+                    moth_wmWindowHide (&c->buttons[button]);
                 }
             }
         }
@@ -944,13 +944,13 @@ frameDrawWin (Client * c)
                 if (x - screen_info->buttons[button][state].width - screen_info->params->button_spacing > left)
                 {
                     my_pixmap = clientGetButtonPixmap (c, button, clientGetButtonState (c, button, state));
-                    if (!xfwmPixmapNone(my_pixmap))
+                    if (!moth_wmPixmapNone(my_pixmap))
                     {
-                        xfwmWindowSetBG (&c->buttons[button], my_pixmap);
+                        moth_wmWindowSetBG (&c->buttons[button], my_pixmap);
                     }
                     x = x - screen_info->buttons[button][state].width -
                         screen_info->params->button_spacing;
-                    xfwmWindowShow (&c->buttons[button], x,
+                    moth_wmWindowShow (&c->buttons[button], x,
                         ((frameDecorationTop(screen_info) - screen_info->buttons[button][state].height + 1) / 2) - frameBorderTop (c),
                         screen_info->buttons[button][state].width,
                         screen_info->buttons[button][state].height, TRUE);
@@ -958,7 +958,7 @@ frameDrawWin (Client * c)
                 }
                 else
                 {
-                    xfwmWindowHide (&c->buttons[button]);
+                    moth_wmWindowHide (&c->buttons[button]);
                 }
             }
         }
@@ -974,16 +974,16 @@ frameDrawWin (Client * c)
         right_height = frameHeight (c) - frameTop (c) -
             frameCornerHeight (c, CORNER_BOTTOM_RIGHT, state);
 
-        xfwmPixmapInit (screen_info, &frame_pix.pm_title);
-        xfwmPixmapInit (screen_info, &frame_pix.pm_sides[SIDE_TOP]);
-        xfwmPixmapInit (screen_info, &frame_pix.pm_sides[SIDE_BOTTOM]);
-        xfwmPixmapInit (screen_info, &frame_pix.pm_sides[SIDE_LEFT]);
-        xfwmPixmapInit (screen_info, &frame_pix.pm_sides[SIDE_RIGHT]);
+        moth_wmPixmapInit (screen_info, &frame_pix.pm_title);
+        moth_wmPixmapInit (screen_info, &frame_pix.pm_sides[SIDE_TOP]);
+        moth_wmPixmapInit (screen_info, &frame_pix.pm_sides[SIDE_BOTTOM]);
+        moth_wmPixmapInit (screen_info, &frame_pix.pm_sides[SIDE_LEFT]);
+        moth_wmPixmapInit (screen_info, &frame_pix.pm_sides[SIDE_RIGHT]);
 
         /* The title is always visible */
         frameCreateTitlePixmap (c, state, left, right, &frame_pix.pm_title, &frame_pix.pm_sides[SIDE_TOP]);
-        xfwmWindowSetBG (&c->title, &frame_pix.pm_title);
-        xfwmWindowShow (&c->title,
+        moth_wmWindowSetBG (&c->title, &frame_pix.pm_title);
+        moth_wmWindowShow (&c->title,
             frameCornerWidth (c, CORNER_TOP_LEFT, state), 0 - frameBorderTop (c), top_width,
             frameDecorationTop(screen_info), (requires_clearing | width_changed));
 
@@ -992,13 +992,13 @@ frameDrawWin (Client * c)
         {
             for (i = 0; i < CORNER_COUNT; i++)
             {
-                if (!xfwmPixmapNone (&screen_info->corners_stretch[i][state]))
+                if (!moth_wmPixmapNone (&screen_info->corners_stretch[i][state]))
                 {
-                    xfwmWindowSetBG (&c->corners[i], &screen_info->corners_stretch[i][state]);
+                    moth_wmWindowSetBG (&c->corners[i], &screen_info->corners_stretch[i][state]);
                 }
                 else
                 {
-                    xfwmWindowSetBG (&c->corners[i], &screen_info->corners[i][state]);
+                    moth_wmWindowSetBG (&c->corners[i], &screen_info->corners[i][state]);
                 }
             }
         }
@@ -1006,123 +1006,123 @@ frameDrawWin (Client * c)
         if (FLAG_TEST_ALL (c->flags, CLIENT_FLAG_MAXIMIZED)
             && (c->screen_info->params->borderless_maximize))
         {
-            xfwmWindowHide (&c->sides[SIDE_LEFT]);
-            xfwmWindowHide (&c->sides[SIDE_RIGHT]);
-            xfwmWindowHide (&c->sides[SIDE_BOTTOM]);
-            xfwmWindowHide (&c->sides[SIDE_TOP]);
-            xfwmWindowHide (&c->corners[CORNER_TOP_LEFT]);
-            xfwmWindowHide (&c->corners[CORNER_TOP_RIGHT]);
-            xfwmWindowHide (&c->corners[CORNER_BOTTOM_LEFT]);
-            xfwmWindowHide (&c->corners[CORNER_BOTTOM_RIGHT]);
+            moth_wmWindowHide (&c->sides[SIDE_LEFT]);
+            moth_wmWindowHide (&c->sides[SIDE_RIGHT]);
+            moth_wmWindowHide (&c->sides[SIDE_BOTTOM]);
+            moth_wmWindowHide (&c->sides[SIDE_TOP]);
+            moth_wmWindowHide (&c->corners[CORNER_TOP_LEFT]);
+            moth_wmWindowHide (&c->corners[CORNER_TOP_RIGHT]);
+            moth_wmWindowHide (&c->corners[CORNER_BOTTOM_LEFT]);
+            moth_wmWindowHide (&c->corners[CORNER_BOTTOM_RIGHT]);
         }
         else
         {
             if (FLAG_TEST (c->flags, CLIENT_FLAG_SHADED))
             {
-                xfwmWindowHide (&c->sides[SIDE_LEFT]);
-                xfwmWindowHide (&c->sides[SIDE_RIGHT]);
+                moth_wmWindowHide (&c->sides[SIDE_LEFT]);
+                moth_wmWindowHide (&c->sides[SIDE_RIGHT]);
             }
             else
             {
-                xfwmPixmapCreate (screen_info, &frame_pix.pm_sides[SIDE_LEFT],
+                moth_wmPixmapCreate (screen_info, &frame_pix.pm_sides[SIDE_LEFT],
                     frameLeft (c), left_height);
-                if (!xfwmPixmapNone (&screen_info->sides_stretch[SIDE_LEFT][state]))
+                if (!moth_wmPixmapNone (&screen_info->sides_stretch[SIDE_LEFT][state]))
                 {
-                    xfwmPixmapFill (&screen_info->sides_stretch[SIDE_LEFT][state],
+                    moth_wmPixmapFill (&screen_info->sides_stretch[SIDE_LEFT][state],
                         &frame_pix.pm_sides[SIDE_LEFT],
                         0, 0, frameLeft (c), left_height,
                         FALSE, TRUE);
                 }
                 else
                 {
-                    xfwmPixmapFill (&screen_info->sides[SIDE_LEFT][state],
+                    moth_wmPixmapFill (&screen_info->sides[SIDE_LEFT][state],
                         &frame_pix.pm_sides[SIDE_LEFT],
                         0, 0, frameLeft (c), left_height,
                         FALSE, FALSE);
                 }
-                xfwmWindowSetBG (&c->sides[SIDE_LEFT],
+                moth_wmWindowSetBG (&c->sides[SIDE_LEFT],
                     &frame_pix.pm_sides[SIDE_LEFT]);
-                xfwmWindowShow (&c->sides[SIDE_LEFT], 0, frameTop (c),
+                moth_wmWindowShow (&c->sides[SIDE_LEFT], 0, frameTop (c),
                     frameLeft (c), left_height, (requires_clearing | height_changed));
 
-                xfwmPixmapCreate (screen_info, &frame_pix.pm_sides[SIDE_RIGHT],
+                moth_wmPixmapCreate (screen_info, &frame_pix.pm_sides[SIDE_RIGHT],
                     frameRight (c), right_height);
-                if (!xfwmPixmapNone (&screen_info->sides_stretch[SIDE_RIGHT][state]))
+                if (!moth_wmPixmapNone (&screen_info->sides_stretch[SIDE_RIGHT][state]))
                 {
-                    xfwmPixmapFill (&screen_info->sides_stretch[SIDE_RIGHT][state],
+                    moth_wmPixmapFill (&screen_info->sides_stretch[SIDE_RIGHT][state],
                         &frame_pix.pm_sides[SIDE_RIGHT],
                         0, 0, frameRight (c), right_height,
                         FALSE, TRUE);
                 }
                 else
                 {
-                    xfwmPixmapFill (&screen_info->sides[SIDE_RIGHT][state],
+                    moth_wmPixmapFill (&screen_info->sides[SIDE_RIGHT][state],
                         &frame_pix.pm_sides[SIDE_RIGHT],
                         0, 0, frameRight (c), right_height,
                         FALSE, FALSE);
                 }
-                xfwmWindowSetBG (&c->sides[SIDE_RIGHT],
+                moth_wmWindowSetBG (&c->sides[SIDE_RIGHT],
                     &frame_pix.pm_sides[SIDE_RIGHT]);
-                xfwmWindowShow (&c->sides[SIDE_RIGHT],
+                moth_wmWindowShow (&c->sides[SIDE_RIGHT],
                     frameWidth (c) - frameRight (c), frameTop (c), frameRight (c),
                     right_height, (requires_clearing | height_changed));
             }
 
-            xfwmPixmapCreate (screen_info, &frame_pix.pm_sides[SIDE_BOTTOM],
+            moth_wmPixmapCreate (screen_info, &frame_pix.pm_sides[SIDE_BOTTOM],
                 bottom_width, frameBottom (c));
-            if (!xfwmPixmapNone (&screen_info->sides_stretch[SIDE_BOTTOM][state]))
+            if (!moth_wmPixmapNone (&screen_info->sides_stretch[SIDE_BOTTOM][state]))
             {
-                xfwmPixmapFill (&screen_info->sides_stretch[SIDE_BOTTOM][state],
+                moth_wmPixmapFill (&screen_info->sides_stretch[SIDE_BOTTOM][state],
                     &frame_pix.pm_sides[SIDE_BOTTOM],
                     0, 0, bottom_width, frameBottom (c),
                     TRUE, FALSE);
             }
             else
             {
-                xfwmPixmapFill (&screen_info->sides[SIDE_BOTTOM][state],
+                moth_wmPixmapFill (&screen_info->sides[SIDE_BOTTOM][state],
                     &frame_pix.pm_sides[SIDE_BOTTOM],
                     0, 0, bottom_width, frameBottom (c),
                     FALSE, FALSE);
             }
-            xfwmWindowSetBG (&c->sides[SIDE_BOTTOM],
+            moth_wmWindowSetBG (&c->sides[SIDE_BOTTOM],
                 &frame_pix.pm_sides[SIDE_BOTTOM]);
-            xfwmWindowShow (&c->sides[SIDE_BOTTOM],
+            moth_wmWindowShow (&c->sides[SIDE_BOTTOM],
                 frameCornerWidth (c, CORNER_BOTTOM_LEFT, state),
                 frameHeight (c) - frameBottom (c), bottom_width, frameBottom (c),
                 (requires_clearing | width_changed));
 
-            if (!xfwmPixmapNone(&frame_pix.pm_sides[SIDE_TOP]))
+            if (!moth_wmPixmapNone(&frame_pix.pm_sides[SIDE_TOP]))
             {
-                xfwmWindowSetBG (&c->sides[SIDE_TOP], &frame_pix.pm_sides[SIDE_TOP]);
-                xfwmWindowShow (&c->sides[SIDE_TOP],
+                moth_wmWindowSetBG (&c->sides[SIDE_TOP], &frame_pix.pm_sides[SIDE_TOP]);
+                moth_wmWindowShow (&c->sides[SIDE_TOP],
                     frameCornerWidth (c, CORNER_TOP_LEFT, state),
                     0, top_width, frame_pix.pm_sides[SIDE_TOP].height,
                     (requires_clearing | width_changed));
             }
             else
             {
-                xfwmWindowHide (&c->sides[SIDE_TOP]);
+                moth_wmWindowHide (&c->sides[SIDE_TOP]);
             }
 
-            xfwmWindowShow (&c->corners[CORNER_TOP_LEFT], 0, 0,
+            moth_wmWindowShow (&c->corners[CORNER_TOP_LEFT], 0, 0,
                 frameCornerWidth (c, CORNER_TOP_LEFT, state),
                 frameCornerHeight (c, CORNER_TOP_LEFT, state),
                 requires_clearing);
 
-            xfwmWindowShow (&c->corners[CORNER_TOP_RIGHT],
+            moth_wmWindowShow (&c->corners[CORNER_TOP_RIGHT],
                 frameWidth (c) - frameCornerWidth (c, CORNER_TOP_RIGHT, state),
                 0, frameCornerWidth (c, CORNER_TOP_RIGHT, state),
                 frameCornerHeight (c, CORNER_TOP_RIGHT, state),
                 requires_clearing);
 
-            xfwmWindowShow (&c->corners[CORNER_BOTTOM_LEFT], 0,
+            moth_wmWindowShow (&c->corners[CORNER_BOTTOM_LEFT], 0,
                 frameHeight (c) -
                 frameCornerHeight (c, CORNER_BOTTOM_LEFT, state),
                 frameCornerWidth (c, CORNER_BOTTOM_LEFT, state),
                 frameCornerHeight (c, CORNER_BOTTOM_LEFT, state),
                 requires_clearing);
 
-            xfwmWindowShow (&c->corners[CORNER_BOTTOM_RIGHT],
+            moth_wmWindowShow (&c->corners[CORNER_BOTTOM_RIGHT],
                 frameWidth (c) -
                 frameCornerWidth (c, CORNER_BOTTOM_RIGHT, state),
                 frameHeight (c) -
@@ -1133,37 +1133,37 @@ frameDrawWin (Client * c)
         }
         frameSetShape (c, state, &frame_pix, button_x);
 
-        xfwmPixmapFree (&frame_pix.pm_title);
-        xfwmPixmapFree (&frame_pix.pm_sides[SIDE_TOP]);
-        xfwmPixmapFree (&frame_pix.pm_sides[SIDE_BOTTOM]);
-        xfwmPixmapFree (&frame_pix.pm_sides[SIDE_LEFT]);
-        xfwmPixmapFree (&frame_pix.pm_sides[SIDE_RIGHT]);
+        moth_wmPixmapFree (&frame_pix.pm_title);
+        moth_wmPixmapFree (&frame_pix.pm_sides[SIDE_TOP]);
+        moth_wmPixmapFree (&frame_pix.pm_sides[SIDE_BOTTOM]);
+        moth_wmPixmapFree (&frame_pix.pm_sides[SIDE_LEFT]);
+        moth_wmPixmapFree (&frame_pix.pm_sides[SIDE_RIGHT]);
     }
     else
     {
-        if (xfwmWindowVisible (&c->title))
+        if (moth_wmWindowVisible (&c->title))
         {
-            xfwmWindowHide (&c->title);
+            moth_wmWindowHide (&c->title);
         }
         for (i = 0; i < 4; i++)
         {
-            if (MYWINDOW_XWINDOW (c->sides[i]) && xfwmWindowVisible (&c->sides[i]))
+            if (MYWINDOW_XWINDOW (c->sides[i]) && moth_wmWindowVisible (&c->sides[i]))
             {
-                xfwmWindowHide (&c->sides[i]);
+                moth_wmWindowHide (&c->sides[i]);
             }
         }
         for (i = 0; i < 4; i++)
         {
-            if (MYWINDOW_XWINDOW (c->corners[i]) && xfwmWindowVisible (&c->corners[i]))
+            if (MYWINDOW_XWINDOW (c->corners[i]) && moth_wmWindowVisible (&c->corners[i]))
             {
-                xfwmWindowHide (&c->corners[i]);
+                moth_wmWindowHide (&c->corners[i]);
             }
         }
         for (i = 0; i < BUTTON_COUNT; i++)
         {
-            if (MYWINDOW_XWINDOW (c->buttons[i]) && xfwmWindowVisible (&c->buttons[i]))
+            if (MYWINDOW_XWINDOW (c->buttons[i]) && moth_wmWindowVisible (&c->buttons[i]))
             {
-                xfwmWindowHide (&c->buttons[i]);
+                moth_wmWindowHide (&c->buttons[i]);
             }
         }
         frameSetShape (c, 0, NULL, 0);
@@ -1193,7 +1193,7 @@ frameDecorationLeft (ScreenInfo *screen_info)
     TRACE ("entering");
 
     g_return_val_if_fail (screen_info != NULL, 0);
-    if (!xfwmPixmapNone (&screen_info->sides_stretch[SIDE_LEFT][ACTIVE]))
+    if (!moth_wmPixmapNone (&screen_info->sides_stretch[SIDE_LEFT][ACTIVE]))
     {
         return screen_info->sides_stretch[SIDE_LEFT][ACTIVE].width;
     }
@@ -1209,7 +1209,7 @@ frameDecorationRight (ScreenInfo *screen_info)
     TRACE ("entering");
 
     g_return_val_if_fail (screen_info != NULL, 0);
-    if (!xfwmPixmapNone (&screen_info->sides_stretch[SIDE_RIGHT][ACTIVE]))
+    if (!moth_wmPixmapNone (&screen_info->sides_stretch[SIDE_RIGHT][ACTIVE]))
     {
         return screen_info->sides_stretch[SIDE_RIGHT][ACTIVE].width;
     }
@@ -1225,7 +1225,7 @@ frameDecorationTop (ScreenInfo *screen_info)
     TRACE ("entering");
 
     g_return_val_if_fail (screen_info != NULL, 0);
-    if (!xfwmPixmapNone (&screen_info->sides_stretch[SIDE_TOP][ACTIVE]))
+    if (!moth_wmPixmapNone (&screen_info->sides_stretch[SIDE_TOP][ACTIVE]))
     {
         return screen_info->sides_stretch[SIDE_TOP][ACTIVE].height;
     }
@@ -1241,7 +1241,7 @@ frameDecorationBottom (ScreenInfo *screen_info)
     TRACE ("entering");
 
     g_return_val_if_fail (screen_info != NULL, 0);
-    if (!xfwmPixmapNone (&screen_info->sides_stretch[SIDE_BOTTOM][ACTIVE]))
+    if (!moth_wmPixmapNone (&screen_info->sides_stretch[SIDE_BOTTOM][ACTIVE]))
     {
         return screen_info->sides_stretch[SIDE_BOTTOM][ACTIVE].height;
     }
@@ -1267,7 +1267,7 @@ frameLeft (Client * c)
     g_return_val_if_fail (c != NULL, 0);
     TRACE ("client \"%s\" (0x%lx)", c->name, c->window);
 
-    if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_HAS_BORDER)
+    if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_HAS_BORDER)
         && !FLAG_TEST (c->flags, CLIENT_FLAG_FULLSCREEN)
         && (!FLAG_TEST_ALL (c->flags, CLIENT_FLAG_MAXIMIZED)
             || !(c->screen_info->params->borderless_maximize)))
@@ -1283,7 +1283,7 @@ frameRight (Client * c)
     g_return_val_if_fail (c != NULL, 0);
     TRACE ("client \"%s\" (0x%lx)", c->name, c->window);
 
-    if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_HAS_BORDER)
+    if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_HAS_BORDER)
         && !FLAG_TEST (c->flags, CLIENT_FLAG_FULLSCREEN)
         && (!FLAG_TEST_ALL (c->flags, CLIENT_FLAG_MAXIMIZED)
             || !(c->screen_info->params->borderless_maximize)))
@@ -1312,7 +1312,7 @@ frameBottom (Client * c)
     g_return_val_if_fail (c != NULL, 0);
     TRACE ("client \"%s\" (0x%lx)", c->name, c->window);
 
-    if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_HAS_BORDER)
+    if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_HAS_BORDER)
         && !FLAG_TEST (c->flags, CLIENT_FLAG_FULLSCREEN)
         && (!FLAG_TEST_ALL (c->flags, CLIENT_FLAG_MAXIMIZED)
             || !(c->screen_info->params->borderless_maximize)))
@@ -1328,7 +1328,7 @@ frameX (Client * c)
     g_return_val_if_fail (c != NULL, 0);
     TRACE ("client \"%s\" (0x%lx)", c->name, c->window);
 
-    if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_HAS_BORDER)
+    if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_HAS_BORDER)
         && !FLAG_TEST (c->flags, CLIENT_FLAG_FULLSCREEN)
         && (!FLAG_TEST_ALL (c->flags, CLIENT_FLAG_MAXIMIZED)
             || !(c->screen_info->params->borderless_maximize)))
@@ -1344,7 +1344,7 @@ frameY (Client * c)
     g_return_val_if_fail (c != NULL, 0);
     TRACE ("client \"%s\" (0x%lx)", c->name, c->window);
 
-    if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_HAS_BORDER)
+    if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_HAS_BORDER)
          && !FLAG_TEST (c->flags, CLIENT_FLAG_FULLSCREEN))
     {
         return c->y - frameTop (c);
@@ -1358,7 +1358,7 @@ frameWidth (Client * c)
     g_return_val_if_fail (c != NULL, 0);
     TRACE ("client \"%s\" (0x%lx)", c->name, c->window);
 
-    if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_HAS_BORDER)
+    if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_HAS_BORDER)
         && !FLAG_TEST (c->flags, CLIENT_FLAG_FULLSCREEN)
         && (!FLAG_TEST_ALL (c->flags, CLIENT_FLAG_MAXIMIZED)
             || !(c->screen_info->params->borderless_maximize)))
@@ -1374,13 +1374,13 @@ frameHeight (Client * c)
     g_return_val_if_fail (c != NULL, 0);
     TRACE ("client \"%s\" (0x%lx)", c->name, c->window);
 
-    if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_HAS_BORDER)
+    if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_HAS_BORDER)
         && FLAG_TEST (c->flags, CLIENT_FLAG_SHADED)
         && !FLAG_TEST (c->flags, CLIENT_FLAG_FULLSCREEN))
     {
         return frameTop (c) + frameBottom (c);
     }
-    else if (FLAG_TEST (c->xfwm_flags, XFWM_FLAG_HAS_BORDER)
+    else if (FLAG_TEST (c->moth_wm_flags, MOTH_WM_FLAG_HAS_BORDER)
              && !FLAG_TEST (c->flags, CLIENT_FLAG_FULLSCREEN))
     {
         return c->height + frameTop (c) + frameBottom (c);
@@ -1590,7 +1590,7 @@ frameDraw (Client * c, gboolean clear_all)
 
     if (clear_all)
     {
-        FLAG_SET (c->xfwm_flags, XFWM_FLAG_NEEDS_REDRAW);
+        FLAG_SET (c->moth_wm_flags, MOTH_WM_FLAG_NEEDS_REDRAW);
     }
     frameDrawWin (c);
 }
@@ -1608,7 +1608,7 @@ frameQueueDraw (Client * c, gboolean clear_all)
     }
     if (clear_all)
     {
-        FLAG_SET (c->xfwm_flags, XFWM_FLAG_NEEDS_REDRAW);
+        FLAG_SET (c->moth_wm_flags, MOTH_WM_FLAG_NEEDS_REDRAW);
     }
     /* Otherwise leave previous schedule */
     if (c->frame_timeout_id == 0)

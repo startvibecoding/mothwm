@@ -17,7 +17,7 @@
 
 
         Metacity - (c) 2001 Havoc Pennington
-        xfwm4    - (c) 2002-2011 Olivier Fourdan
+        moth-wm    - (c) 2002-2011 Olivier Fourdan
 
  */
 
@@ -34,7 +34,7 @@
 #include <string.h>
 #include <libxfce4util/libxfce4util.h>
 
-#include <common/xfwm-common.h>
+#include <common/moth_wm-common.h>
 
 #include "event_filter.h"
 #include "menu.h"
@@ -81,16 +81,16 @@ static MenuItem menuitems[] = {
 };
 
 static eventFilterStatus
-menu_filter (XfwmEvent *event, gpointer data)
+menu_filter (MothWmEvent *event, gpointer data)
 {
     switch (event->meta.type)
     {
-        case XFWM_EVENT_KEY:
-        case XFWM_EVENT_BUTTON:
-        case XFWM_EVENT_MOTION:
-        case XFWM_EVENT_CROSSING:
+        case MOTH_WM_EVENT_KEY:
+        case MOTH_WM_EVENT_BUTTON:
+        case MOTH_WM_EVENT_MOTION:
+        case MOTH_WM_EVENT_CROSSING:
             return EVENT_FILTER_STOP;
-        case XFWM_EVENT_XEVENT:
+        case MOTH_WM_EVENT_XEVENT:
             break;
     }
     return EVENT_FILTER_CONTINUE;

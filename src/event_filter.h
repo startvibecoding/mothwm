@@ -16,7 +16,7 @@
         MA 02110-1301, USA.
 
 
-        xfwm4    - (c) 2002-2011 Olivier Fourdan
+        moth-wm    - (c) 2002-2011 Olivier Fourdan
 
  */
 
@@ -42,11 +42,11 @@ typedef enum {
 }
 eventFilterStatus;
 
-typedef eventFilterStatus (*XfwmFilter) (XfwmEvent *event, gpointer data);
+typedef eventFilterStatus (*MothWmFilter) (MothWmEvent *event, gpointer data);
 
 typedef struct eventFilterStack
 {
-    XfwmFilter filter;
+    MothWmFilter filter;
     gpointer data;
     struct eventFilterStack *next;
 }
@@ -55,18 +55,18 @@ eventFilterStack;
 typedef struct eventFilterSetup
 {
     eventFilterStack *filterstack;
-    XfwmDevices *devices;
+    MothWmDevices *devices;
 }
 eventFilterSetup;
 
 GdkWindow               *eventFilterAddWin                      (GdkScreen *,
-                                                                 XfwmDevices *,
+                                                                 MothWmDevices *,
                                                                  long);
 eventFilterStack        *eventFilterPush                        (eventFilterSetup *,
-                                                                 XfwmFilter,
+                                                                 MothWmFilter,
                                                                  gpointer );
 eventFilterStack        *eventFilterPop                         (eventFilterSetup *);
-eventFilterSetup        *eventFilterInit                        (XfwmDevices *,
+eventFilterSetup        *eventFilterInit                        (MothWmDevices *,
                                                                  gpointer);
 void                     eventFilterClose                       (eventFilterSetup *);
 
