@@ -217,7 +217,7 @@ struct _ScreenInfo
 
     gboolean damages_pending;
 
-    guint compositor_timeout_id;
+    guint compositor_repaint_id;
 
     XTransform transform;
     gboolean zoomed;

@@ -3492,10 +3492,10 @@ paint_all (ScreenInfo *screen_info, XserverRegion region, gushort buffer)
 static void
 remove_timeouts (ScreenInfo *screen_info)
 {
-    if (screen_info->compositor_timeout_id != 0)
+    if (screen_info->compositor_repaint_id != 0)
     {
-        g_source_remove (screen_info->compositor_timeout_id);
-        screen_info->compositor_timeout_id = 0;
+        g_source_remove (screen_info->compositor_repaint_id);
+        screen_info->compositor_repaint_id = 0;
     }
 }
 
@@ -3667,10 +3667,10 @@ compositor_timeout_cb (gpointer data)
         {
             DBG ("Throttling repaint after 100 unsuccessful retries");
             /* Stop the current timeout repain */
-            g_source_remove (screen_info->compositor_timeout_id);
+            g_source_remove (screen_info->compositor_repaint_id);
             retry = FALSE;
             /* Recreate a throttled timeout instead */
-            screen_info->compositor_timeout_id =
+            screen_info->compositor_repaint_id =
                 g_timeout_add_full (TIMEOUT_THROTTLED_REPAINT_PRIORITY,
                                     TIMEOUT_THROTTLED_REPAINT_MS,
                                     compositor_timeout_cb, screen_info, NULL);
@@ -3678,22 +3678,74 @@ compositor_timeout_cb (gpointer data)
     }
     else
     {
-        screen_info->compositor_timeout_id = 0;
+        screen_info->compositor_repaint_id = 0;
         number_of_retries = 0;
     }
 
     return retry;
 }
 
-static void
-add_repair (ScreenInfo *screen_info)
+/*
+ * Paints as soon as the damage arrives instead of on the 1 ms repaint timer.
+ * The swap itself blocks until the next vblank, so a paint that starts right
+ * after the previous one returned flips exactly one period later and the
+ * frame rate locks to the refresh instead of drifting across vblank
+ * boundaries, which showed up as frame rates stuck at fractions of the
+ * refresh and the odd missed frame jumping on screen.
+ *
+ * The source is one-shot: a paint that could not happen (still waiting for a
+ * present notification or the GL pipeline) hands the pacing back to the
+ * timeout callback, which also owns the failure counting and the throttled
+ * repaint when the wait never ends.
+ */
+static gboolean
+compositor_repaint_idle_cb (gpointer data)
 {
-    if (screen_info->compositor_timeout_id == 0)
+    ScreenInfo *screen_info;
+    gboolean retry;
+
+    screen_info = (ScreenInfo *) data;
+    screen_info->compositor_repaint_id = 0;
+
+    retry = repair_screen (screen_info);
+    if (retry)
     {
-        screen_info->compositor_timeout_id =
+        /* Nothing painted this pass: wait again at the paced rate */
+        screen_info->compositor_repaint_id =
             g_timeout_add_full (TIMEOUT_REPAINT_PRIORITY,
                                 TIMEOUT_REPAINT_MS,
                                 compositor_timeout_cb, screen_info, NULL);
+    }
+
+    return G_SOURCE_REMOVE;
+}
+
+static void
+add_repair (ScreenInfo *screen_info)
+{
+    if (screen_info->compositor_repaint_id == 0)
+    {
+        if (screen_info->use_gl_render)
+        {
+            /*
+             * The GL renderer paces itself on the vblank through the swap,
+             * so the first paint runs as soon as the damage has been
+             * dispatched rather than on a timer of its own, which only ever
+             * added a phase of its own against the refresh. The XRender path
+             * keeps the timeout, it presents through a copy that paces
+             * nothing.
+             */
+            screen_info->compositor_repaint_id =
+                g_idle_add_full (TIMEOUT_REPAINT_PRIORITY,
+                                 compositor_repaint_idle_cb, screen_info, NULL);
+        }
+        else
+        {
+            screen_info->compositor_repaint_id =
+                g_timeout_add_full (TIMEOUT_REPAINT_PRIORITY,
+                                    TIMEOUT_REPAINT_MS,
+                                    compositor_timeout_cb, screen_info, NULL);
+        }
     }
 }
 
@@ -6196,7 +6248,7 @@ compositorManageScreen (ScreenInfo *screen_info)
     screen_info->cwindows = NULL;
     screen_info->cwindow_hash = g_hash_table_new(g_direct_hash, g_direct_equal);
     screen_info->wins_unredirected = 0;
-    screen_info->compositor_timeout_id = 0;
+    screen_info->compositor_repaint_id = 0;
     screen_info->zoomed = FALSE;
     screen_info->zoom_timeout_id = 0;
     screen_info->damages_pending = FALSE;
